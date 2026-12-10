@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.catsrulesmeow.twa",
+        "sha256_cert_fingerprints": ["A4:8E:2F:FD:63:DB:DD:54:42:00:26:7F:95:3D:A0:3B:53:09:B2:F4:42:5F:6B:81:5E:CF:F3:3B:AE:72:DA:08"]
+      }
+    }]
