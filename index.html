@@ -494,6 +494,16 @@ body{
   font-family:'Gaegu',cursive;font-weight:700;
 }
 </style>
+<script>
+  // Restaura la URL original si venimos de una redirección 404
+  (function(){
+    if (sessionStorage.redirect) {
+      const redirect = sessionStorage.redirect;
+      delete sessionStorage.redirect;
+      history.replaceState(null, null, redirect);
+    }
+  })();
+</script>
 </head>
 <body>
 <div class="phone" id="phone">
