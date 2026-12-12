@@ -243,7 +243,7 @@ body{
   position: relative; z-index: 1;
 }
 
-#msgList{flex:1;overflow-y:auto;padding:16px 14px 8px;scroll-behavior:smooth;}
+#msgList{flex:1;overflow-y:auto;padding:16px 14px 8px;}
 #msgList::-webkit-scrollbar{width:0;}
 .msg-row{display:flex;gap:8px;margin-bottom:4px;align-items:flex-start;animation:pop .2s ease;}
 @keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -327,12 +327,6 @@ body{
   border:1px solid rgba(232,184,75,.35);color:var(--text2);
   padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;
   font-family:'Gaegu',cursive;text-align:center;max-width:85%;
-}
-.msg-divider-wrapper { display: flex; justify-content: center; width: 100%; margin: 16px 0; }
-.msg-divider {
-  font-size: 11px; font-weight: 800; color: var(--accent); background: var(--card);
-  padding: 6px 16px; border-radius: 20px; box-shadow: 0 2px 8px rgba(232,184,75,.2);
-  border: 1px solid rgba(232,184,75,.3); text-transform: uppercase; letter-spacing: 0.5px;
 }
 
 /* ========= LIST ========= */
@@ -1448,17 +1442,11 @@ function openChat(chatId, name, emoji, color, subtitle){
         }
       });
 
-      const lastRead = parseInt(localStorage.getItem('lastRead_' + chatId) || '0');
+      renderMessages(msgs);
+      
+      // Forzar el scroll al fondo inmediatamente, sin esperas
       const box = $('msgList');
-      const isNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 200;
-
-      renderMessages(msgs, lastRead);
-
-      localStorage.setItem('lastRead_' + chatId, Date.now());
-
-      if (isNearBottom || lastRead === 0) {
-        setTimeout(scrollBottom, 30);
-      }
+      box.scrollTop = box.scrollHeight;
     },
     (error) => {
       $('msgList').innerHTML = '<div class="empty">⚠️ Error al cargar mensajes.</div>';
@@ -1480,22 +1468,13 @@ function chatBack(){
   go(state.chatOrigin === 'screen-private' ? 'screen-private' : 'main');
 }
 
-function renderMessages(msgs, lastRead){
+function renderMessages(msgs){
   const box = $('msgList'); if(!box) return;
   if(!Array.isArray(msgs)) msgs = [];
   if(msgs.length === 0){ box.innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'No hay mensajes aún.<br>¡Sé el primero en escribir! ✨' : 'No messages yet.<br>Be the first to write! ✨'}</div>`; return; }
   const esGrupal = state.currentChat === 'group';
   let html = '', prev = null;
   const myUid = state.user?.uid;
-  let dividerMostrado = false;
-
-  msgs.forEach(m => {
-    if(!m) return;
-
-    if (!dividerMostrado && lastRead > 0 && m.createdAt > lastRead && m.senderId !== myUid) {
-      html += `<div class="msg-divider-wrapper"><div class="msg-divider">${state.settings.language === 'es' ? 'Mensajes nuevos' : 'New messages'}</div></div>`;
-      dividerMostrado = true;
-    }
 
     if(m.type === 'system'){
       if(!esGrupal) { prev = null; return; }
