@@ -35,7 +35,6 @@ body{
 .phone{
   position:relative;width:100%;max-width:420px;height:100dvh;
   background-color: var(--bg);
-  /* 👇 FONDO GLOBAL DE LA APP */
   background-image: url('wallpapers/menu-bg.jpg');
   background-size: cover;
   background-position: center;
@@ -46,20 +45,14 @@ body{
     box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 30px 80px rgba(0,0,0,.5);}
 }
 
-/* Pantallas sin fondo para que se vea la foto */
-.screen{
-  position:absolute;inset:0;display:none;flex-direction:column;
-}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;}
 .screen.active{display:flex;animation:fade .3s ease;}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
-/* Excepciones: Splash, Loading y Auth necesitan fondo para no verse raros */
-#splash, #loading, #auth {
-  background-color: var(--bg);
-}
+#splash, #loading, #auth { background-color: var(--bg); }
+#screen-chat, #screen-status, #screen-edit-profile { background-color: transparent; }
 
-/* Textos legibles sobre el fondo */
-.greeting h2, .greeting p, .mc-title, .mc-sub, .li-title, .li-sub, .section-label, .title {
+.greeting h2, .greeting p, .mc-title, .mc-sub, .li-title, .li-sub, .section-label, .title, .story-name {
   text-shadow: 0px 1px 4px rgba(255, 255, 255, 0.9);
 }
 
@@ -327,21 +320,12 @@ body{
 .call-type.outgoing{color:#5B9DFF;}
 .call-type.missed{color:var(--danger);}
 
-/* ========= NUEVO DISEÑO: PERFIL ========= */
+/* ========= PERFIL (VER) ========= */
 #screen-status { background-color: #1a1a1a; }
 .profile-screen-content { display: flex; flex-direction: column; height: 100%; position: relative; }
-.profile-cover {
-  flex: 1; position: relative; overflow: hidden; background-color: #111;
-}
-.profile-cover-bg {
-  position: absolute; inset: 0;
-  background-size: cover;
-  background-position: center;
-}
-.profile-cover::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.8) 100%);
-}
+.profile-cover { flex: 1; position: relative; overflow: hidden; background-color: #111; }
+.profile-cover-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.profile-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.8) 100%); }
 .profile-bottom {
   height: 45%;
   background-color: #5d5c46; /* JS lo cambia */
@@ -374,6 +358,18 @@ body{
 .profile-info .status-msg {
   font-family: 'Gaegu', cursive; font-size: 18px; color: #e0e0e0; margin: 0;
   padding-right: 20px; line-height: 1.4; text-shadow: 1px 1px 1px rgba(0,0,0,0.8);
+}
+
+/* ========= PERFIL (EDITAR) ========= */
+#screen-edit-profile { background-color: var(--bg); }
+.edit-profile-scroll { padding: 20px 18px; }
+.avatar-preview-container {
+  text-align: center; margin-bottom: 20px;
+}
+.avatar-preview {
+  width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin: 0 auto 10px;
 }
 
 /* ========= SETTINGS ========= */
@@ -547,7 +543,7 @@ input[type=range]:focus { outline: none; }
         <button class="menu-card" onclick="go('settings')">
           <span class="mc-icon">⚙️</span>
           <span class="mc-title" data-i18n="main.settings">Configuración</span>
-          <span class="mc-sub" data-i18n="main.settings_sub">Tu perfil y ajustes</span>
+          <span class="mc-sub" data-i18n="main.settings_sub">Ajustes generales</span>
         </button>
       </div>
     </div>
@@ -600,7 +596,7 @@ input[type=range]:focus { outline: none; }
     </div>
   </section>
 
-  <!-- ========= PANTALLA DE PERFIL ========= -->
+  <!-- ========= PANTALLA DE PERFIL (VER) ========= -->
   <section id="screen-status" class="screen">
     <header class="topbar" style="background:transparent; border:none; position:absolute; top:0; left:0; right:0; z-index:10;">
       <button class="icon-btn" onclick="statusBack()" style="background:rgba(0,0,0,0.5); border:none; color:white;">←</button>
@@ -626,6 +622,51 @@ input[type=range]:focus { outline: none; }
     </div>
   </section>
 
+  <!-- ========= PANTALLA DE EDITAR PERFIL ========= -->
+  <section id="screen-edit-profile" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" onclick="go('main')">←</button>
+      <div class="title" data-i18n="status.edit_title">Editar Perfil</div>
+      <div class="spacer"></div>
+    </header>
+    
+    <div class="scroll edit-profile-scroll">
+      <div class="avatar-preview-container">
+        <img id="editAvatarPreview" class="avatar-preview" src="default-avatar.png">
+        <input type="file" id="fileAvatarEdit" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+        <button class="btn-primary" onclick="document.getElementById('fileAvatarEdit').click()" style="width:auto; padding:10px 20px;">Cambiar Foto</button>
+      </div>
+
+      <div class="settings-group">
+        <div class="set-row">
+          <span class="ic">👤</span>
+          <span class="tx">Nombre<small>Así te ven los demás</small></span>
+        </div>
+        <div class="set-row">
+          <input id="setName" class="edit" type="text" maxlength="20" placeholder="Tu nombre">
+        </div>
+
+        <div class="set-row">
+          <span class="ic">🖼️</span>
+          <span class="tx">Foto de Banner<small>Fondo de tu perfil</small></span>
+          <input type="file" id="fileBanner" accept="image/*" style="display:none" onchange="uploadBanner(this)">
+          <button class="icon-btn" onclick="document.getElementById('fileBanner').click()" style="width:auto;padding:0 14px;border-radius:20px;font-size:13px">Subir</button>
+        </div>
+
+        <div class="set-row">
+          <span class="ic">💭</span>
+          <span class="tx">Estado<small>¿Qué estás haciendo?</small></span>
+        </div>
+        <div class="set-row">
+          <input id="setStatus" class="edit" type="text" maxlength="60" placeholder="Escribe tu estado...">
+        </div>
+      </div>
+      <div style="padding:0 18px 8px">
+        <button class="save-btn" onclick="saveProfile()">💾 Guardar cambios</button>
+      </div>
+    </div>
+  </section>
+
   <!-- SETTINGS -->
   <section id="settings" class="screen">
     <header class="topbar">
@@ -643,41 +684,6 @@ input[type=range]:focus { outline: none; }
     <div class="scroll" id="settingsScroll">
       <!-- PESTAÑA: GENERAL -->
       <div id="set-general">
-        <div class="section-label" data-i18n="settings.prefs">Mi Perfil</div>
-        <div class="settings-group">
-          <div class="set-row">
-            <span class="ic">👤</span>
-            <span class="tx">Nombre<small>Así te ven los demás</small></span>
-          </div>
-          <div class="set-row">
-            <input id="setName" class="edit" type="text" maxlength="20" placeholder="Tu nombre">
-          </div>
-
-          <div class="set-row">
-            <span class="ic">🖼️</span>
-            <span class="tx">Foto de Banner<small>Fondo de tu perfil</small></span>
-            <input type="file" id="fileBanner" accept="image/*" style="display:none" onchange="uploadBanner(this)">
-            <button class="icon-btn" onclick="document.getElementById('fileBanner').click()" style="width:auto;padding:0 14px;border-radius:20px;font-size:13px">Subir</button>
-          </div>
-
-          <div class="set-row">
-            <span class="ic">🎨</span>
-            <span class="tx">Color de Perfil<small>El color de tu panel</small></span>
-            <input type="color" id="setPanelColor" style="width:40px;height:40px;padding:0;border:none;border-radius:50%;overflow:hidden;cursor:pointer" onchange="savePanelColor(this.value)">
-          </div>
-
-          <div class="set-row">
-            <span class="ic">💭</span>
-            <span class="tx">Estado<small>¿Qué estás haciendo?</small></span>
-          </div>
-          <div class="set-row">
-            <input id="setStatus" class="edit" type="text" maxlength="60" placeholder="Escribe tu estado...">
-          </div>
-        </div>
-        <div style="padding:0 18px 8px">
-          <button class="save-btn" onclick="saveProfile()">💾 Guardar cambios</button>
-        </div>
-
         <div class="section-label" data-i18n="settings.prefs">Preferencias</div>
         <div class="settings-group">
           <div class="set-row">
@@ -783,6 +789,16 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// ========= 🎨 COLORES DE LOS PANELES (FIJO AQUÍ) =========
+// Pon aquí los colores que elegiste para tus 4 usuarios.
+// Se asignarán en el orden en que se registren (0, 1, 2, 3...)
+const PANEL_COLORS = [
+  '#5d5c46', // Color 1 (El que ya tenías)
+  '#8b5a2b', // Color 2 (Marrón)
+  '#4a5d63', // Color 3 (Azul grisáceo)
+  '#6b2d5c'  // Color 4 (Púrpura oscuro)
+];
+
 // ========= DICCIONARIO DE TRADUCCIONES =========
 const TRANSLATIONS = {
   es: {
@@ -809,12 +825,13 @@ const TRANSLATIONS = {
     "main.calls": "Llamadas",
     "main.calls_sub": "Historial y contactos",
     "main.settings": "Configuración",
-    "main.settings_sub": "Tu perfil y ajustes",
+    "main.settings_sub": "Ajustes generales",
     "chat.searching_stickers": "Buscando stickers...",
     "chat.input_ph": "Escribe un mensaje...",
     "calls.tab_history": "Historial",
     "calls.tab_contacts": "Contactos",
     "status.title": "Perfil",
+    "status.edit_title": "Editar Perfil",
     "settings.title": "Configuración",
     "settings.tab_general": "General",
     "settings.tab_audio": "Audio",
@@ -861,12 +878,13 @@ const TRANSLATIONS = {
     "main.calls": "Calls",
     "main.calls_sub": "History and contacts",
     "main.settings": "Settings",
-    "main.settings_sub": "Your profile and settings",
+    "main.settings_sub": "General settings",
     "chat.searching_stickers": "Searching stickers...",
     "chat.input_ph": "Type a message...",
     "calls.tab_history": "History",
     "calls.tab_contacts": "Contacts",
     "status.title": "Profile",
+    "status.edit_title": "Edit Profile",
     "settings.title": "Settings",
     "settings.tab_general": "General",
     "settings.tab_audio": "Audio",
@@ -1054,7 +1072,7 @@ function updateMusicForCurrentScreen() {
   const activeScreen = document.querySelector('.screen.active')?.id;
   if (!activeScreen) return;
 
-  if (['auth', 'main', 'settings', 'screen-private', 'screen-calls', 'screen-status'].includes(activeScreen)) {
+  if (['auth', 'main', 'settings', 'screen-private', 'screen-calls', 'screen-status', 'screen-edit-profile'].includes(activeScreen)) {
     changeBGM(AUDIO.menu);
   } 
   else if (activeScreen === 'screen-chat' && state.currentChat === 'group') {
@@ -1189,8 +1207,19 @@ async function doAuth(){
       if(!name){ showErr(state.settings.language === 'es' ? 'Escribe tu nombre' : 'Enter your name'); btn.disabled = false; return; }
       registering = true;
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      const color = pickColor();
-      const profile = { name, email, color, avatarUrl: null, bannerUrl: null, panelColor: '#5d5c46', status: '¡Hola! Acabo de unirme a Aurora ✨', createdAt: Date.now(), lastSeen: Date.now() };
+      
+      // Asignar un color de panel basado en cuántos usuarios hay
+      // (esto es un truco simple, si se borra un usuario podría repetirse, pero servirá)
+      const usersSnap = await getDocs(collection(db, 'users'));
+      const index = usersSnap.size % PANEL_COLORS.length;
+      const assignedColor = PANEL_COLORS[index];
+
+      const profile = { 
+        name, email, color: pickColor(), avatarUrl: null, bannerUrl: null, 
+        panelColor: assignedColor, 
+        status: '¡Hola! Acabo de unirme a Aurora ✨', 
+        createdAt: Date.now(), lastSeen: Date.now() 
+      };
       await setDoc(doc(db, 'users', cred.user.uid), profile);
       state.user = cred.user; state.profile = profile; registering = false;
       startApp();
@@ -1312,23 +1341,31 @@ function subscribeGroup(){
 function renderMain(){
   if(!state.profile) return;
   $('mainName').textContent = state.profile.name.split(' ')[0];
-  const others = Object.values(state.allUsers);
+  
+  // Incluir al usuario actual en la lista
+  let usersToDisplay = [];
+  if (state.profile) {
+    usersToDisplay.push({ uid: state.user.uid, ...state.profile, isMe: true });
+  }
+  usersToDisplay = usersToDisplay.concat(Object.values(state.allUsers));
+
   const total = state.unread.group || 0;
   
   if (total > 0) {
     $('mainSub').textContent = state.settings.language === 'es' ? `Tienes ${total} mensajes nuevos` : `You have ${total} new messages`;
   } else {
-    $('mainSub').textContent = others.length === 0 
+    $('mainSub').textContent = usersToDisplay.length === 1 
       ? (state.settings.language === 'es' ? 'Invita a tus amigos a registrarse ✨' : 'Invite your friends to sign up ✨')
-      : (state.settings.language === 'es' ? `${others.length} miembros en Aurora` : `${others.length} members in Aurora`);
+      : (state.settings.language === 'es' ? `${usersToDisplay.length} miembros en Aurora` : `${usersToDisplay.length} members in Aurora`);
   }
 
-  $('storyRow').innerHTML = others.length === 0 ? `<div class="empty" style="padding:16px 0;font-size:12px">${state.settings.language === 'es' ? 'Aún no hay otros usuarios' : 'No other users yet'}</div>` : others.map(u => `
-      <div class="story" onclick="openStatus('${u.uid}')">
+  $('storyRow').innerHTML = usersToDisplay.map(u => `
+      <div class="story" onclick="handleUserClick('${u.uid}')">
         <div class="story-ring"><div class="avatar lg"><img src="${u.avatarUrl || DEFAULT_AVATAR}"></div></div>
-        <div class="story-name">${esc(u.name.split(' ')[0])}</div>
+        <div class="story-name">${esc(u.isMe ? (state.settings.language === 'es' ? 'Tú' : 'You') : u.name.split(' ')[0])}</div>
       </div>
     `).join('');
+    
   if(state.groupPreview){
     const short = state.groupPreview.text.length > 22 ? state.groupPreview.text.slice(0,22) + '...' : state.groupPreview.text;
     $('groupSub').textContent = state.groupPreview.sender.split(' ')[0] + ': ' + short;
@@ -1338,6 +1375,18 @@ function renderMain(){
   const gb = $('groupBadge');
   if((state.unread.group || 0) > 0){ gb.style.display = 'grid'; gb.textContent = state.unread.group > 99 ? '99+' : state.unread.group; } else gb.style.display = 'none';
 }
+
+// 👇 NUEVA FUNCIÓN PARA MANEJAR EL CLIC
+window.handleUserClick = (uid) => {
+  if (uid === state.user.uid) {
+    // Si soy yo, abro el perfil para editar
+    renderEditProfile();
+    go('screen-edit-profile');
+  } else {
+    // Si es otro, veo su perfil
+    openStatus(uid);
+  }
+};
 
 function renderPrivateList(){
   const others = Object.values(state.allUsers);
@@ -1626,7 +1675,12 @@ window.switchStickerCategory = (prefijo) => {
 cargarStickersAuto();
 
 // ========= ESTADOS / PERFIL =========
-function openStatus(uid){ state.statusUser = uid; state.previousScreen = 'main'; renderStatus(uid); go('screen-status'); }
+function openStatus(uid){ 
+  state.statusUser = uid; 
+  state.previousScreen = 'main'; 
+  renderStatus(uid); 
+  go('screen-status'); 
+}
 function renderStatus(uid){
   const u = state.allUsers[uid]; if(!u) return;
   
@@ -1650,8 +1704,13 @@ function renderStatus(uid){
   }
 }
 function statusBack(){ go(state.previousScreen || 'main'); }
-function chatFromStatus(){ if(state.statusUser) openPrivateChat(state.statusUser); }
-function callFromStatus(){ if(state.statusUser) startCall(state.statusUser); }
+
+function renderEditProfile(){
+  if(!state.profile) return;
+  $('editAvatarPreview').src = state.profile.avatarUrl || DEFAULT_AVATAR;
+  $('setName').value = state.profile.name || '';
+  $('setStatus').value = state.profile.status || '';
+}
 
 function setCallTab(tab){ state.callTab = tab; $('tabHistory').classList.toggle('active', tab === 'history'); $('tabContacts').classList.toggle('active', tab === 'contacts'); renderCalls(); }
 async function loadCalls(){
@@ -1736,8 +1795,6 @@ function switchSettingsTab(tab) {
 
 function renderSettings(){
   if(!state.profile) return;
-  $('setName').value = state.profile.name || '';
-  $('setStatus').value = state.profile.status || '';
   $('setLanguage').value = state.settings.language;
   $('tgNotifGroup').checked = state.settings.notifGroup;
   $('tgNotifPrivate').checked = state.settings.notifPrivate;
@@ -1745,10 +1802,6 @@ function renderSettings(){
   $('rangeMusic').value = state.settings.musicVolume;
   $('tgSound').checked = state.settings.sound; 
   $('rangeSfx').value = state.settings.sfxVolume;
-  
-  if (state.profile && state.profile.panelColor) {
-    $('setPanelColor').value = state.profile.panelColor;
-  }
 }
 
 function toggleNotifGroup(enabled) {
@@ -1808,17 +1861,22 @@ window.handlePhotoUpload = (input) => {
   input.value = ''; 
 };
 
+window.uploadAvatar = (input) => {
+  const file = input.files[0]; if(!file) return;
+  compressImage(file, (base64) => {
+    state.profile.avatarUrl = base64;
+    $('editAvatarPreview').src = base64;
+    alert('Foto lista. Pulsa "Guardar cambios" para aplicarla.');
+  }, 200);
+};
+
 window.uploadBanner = (input) => {
   const file = input.files[0]; if(!file) return;
   compressBanner(file, (base64) => {
     state.profile.bannerUrl = base64;
-    alert('Banner listo para guardar. Pulsa "Guardar cambios".');
+    alert('Banner listo. Pulsa "Guardar cambios" para aplicarlo.');
   });
   input.value = '';
-};
-
-window.savePanelColor = (color) => {
-  state.profile.panelColor = color;
 };
 
 async function saveProfile() {
@@ -1830,13 +1888,14 @@ async function saveProfile() {
     status: status || 'Sin estado',
     avatarUrl: state.profile.avatarUrl || null,
     bannerUrl: state.profile.bannerUrl || null,
-    panelColor: state.profile.panelColor || '#5d5c46',
+    panelColor: state.profile.panelColor, // Mantiene el color asignado
     lastSeen: Date.now()
   };
   try {
     await updateDoc(doc(db, 'users', state.user.uid), updates); 
     state.profile = { ...state.profile, ...updates };
     alert('¡Perfil actualizado! ✨'); 
+    go('main');
     renderMain();
   } catch(e){ alert('No se pudo guardar.'); }
 }
@@ -1948,6 +2007,7 @@ window.toggleSfx = toggleSfx;
 window.changeMusicVolume = changeMusicVolume;
 window.changeSfxVolume = changeSfxVolume;
 window.changeLanguage = changeLanguage;
+window.handleUserClick = handleUserClick;
 </script>
 </body>
 </html>
