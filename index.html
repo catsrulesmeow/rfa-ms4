@@ -46,23 +46,28 @@ body{
     box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 30px 80px rgba(0,0,0,.5);}
 }
 
-/* Capa semitransparente para que los menús se lean bien sobre la foto */
+/* Pantallas sin fondo para que se vea la foto */
 .screen{
   position:absolute;inset:0;display:none;flex-direction:column;
 }
 .screen.active{display:flex;animation:fade .3s ease;}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
-/* Excepciones: Chat y Perfil no llevan esta capa */
+/* Excepciones: Splash, Loading y Auth necesitan fondo para no verse raros */
+#splash, #loading, #auth {
+  background-color: var(--bg);
+}
+
+/* Textos legibles sobre el fondo */
+.greeting h2, .greeting p, .mc-title, .mc-sub, .li-title, .li-sub, .section-label, .title {
+  text-shadow: 0px 1px 4px rgba(255, 255, 255, 0.9);
+}
 
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
 .scroll::-webkit-scrollbar{width:0;}
 
 /* ========= SPLASH ========= */
-#splash{
-  background:radial-gradient(circle at 50% 42%,#FFF4DC 0%,#FFE8C7 60%,#FFFBF5 100%);
-  align-items:center;justify-content:center;
-}
+#splash{ background:radial-gradient(circle at 50% 42%,#FFF4DC 0%,#FFE8C7 60%,#FFFBF5 100%); align-items:center;justify-content:center; }
 .splash-inner{text-align:center;padding:0 30px;}
 .logo-orb{
   width:96px;height:96px;border-radius:50%;margin:0 auto 24px;
@@ -72,18 +77,11 @@ body{
   animation:pulse 2.4s ease-in-out infinite;
 }
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-.logo{
-  font-family:'Nanum Myeongjo',serif;
-  font-size:38px;letter-spacing:10px;margin:0;font-weight:800;
-  color:var(--text);
-}
-.logo-sub{
-  font-family:'Gaegu',cursive;
-  letter-spacing:5px;font-size:15px;color:var(--text2);margin:6px 0 0;font-weight:700;
-}
+.logo{ font-family:'Nanum Myeongjo',serif; font-size:38px;letter-spacing:10px;margin:0;font-weight:800; color:var(--text); }
+.logo-sub{ font-family:'Gaegu',cursive; letter-spacing:5px;font-size:15px;color:var(--text2);margin:6px 0 0;font-weight:700; }
 
 /* ========= LOADING ========= */
-#loading{align-items:center;justify-content:center;}
+#loading{align-items:center;justify-content:center; background:radial-gradient(circle at 50% 42%,#FFF4DC 0%,#FFFBF5 70%);}
 .spinner{
   width:54px;height:54px;border-radius:50%;margin:0 auto 26px;
   border:3px solid var(--border);border-top-color:var(--accent);
@@ -101,21 +99,15 @@ body{
 .loading-sub{font-size:12px;color:var(--muted);margin:12px 0 0;font-weight:700;}
 
 /* ========= AUTH ========= */
-#auth{overflow-y:auto;padding:30px 24px;align-items:center;justify-content:center;}
+#auth{overflow-y:auto;padding:30px 24px;align-items:center;justify-content:center; background:radial-gradient(circle at 50% 20%,#FFF4DC 0%,#FFFBF5 60%);}
 .auth-card{
   width:100%;max-width:340px;background:var(--card);
   border:1.5px solid var(--border-strong);border-radius:24px;
   padding:26px 22px 24px;box-shadow:0 20px 50px rgba(58,47,40,.12);
   margin:auto;
 }
-.auth-card h1{
-  font-family:'Nanum Myeongjo',serif;margin:0 0 4px;font-size:26px;
-  text-align:center;color:var(--text);
-}
-.auth-card p.sub{
-  font-family:'Gaegu',cursive;margin:0 0 20px;font-size:16px;
-  color:var(--text2);text-align:center;font-weight:700;
-}
+.auth-card h1{ font-family:'Nanum Myeongjo',serif;margin:0 0 4px;font-size:26px; text-align:center;color:var(--text); }
+.auth-card p.sub{ font-family:'Gaegu',cursive;margin:0 0 20px;font-size:16px; color:var(--text2);text-align:center;font-weight:700; }
 .auth-tabs{display:flex;gap:6px;background:var(--bg2);border-radius:12px;padding:4px;margin-bottom:20px;}
 .auth-tab{
   flex:1;padding:10px;border-radius:9px;border:none;background:transparent;
@@ -124,10 +116,7 @@ body{
 }
 .auth-tab.active{background:var(--card);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.06);}
 .field{margin-bottom:13px;}
-.field label{
-  display:block;font-size:11px;color:var(--text2);margin-bottom:6px;
-  letter-spacing:.6px;text-transform:uppercase;font-weight:800;
-}
+.field label{ display:block;font-size:11px;color:var(--text2);margin-bottom:6px; letter-spacing:.6px;text-transform:uppercase;font-weight:800; }
 .field input{
   width:100%;padding:13px 15px;border-radius:12px;font-size:14.5px;
   background:var(--card2);border:1.5px solid var(--border);
@@ -142,10 +131,7 @@ body{
 }
 .btn-primary:active{transform:scale(.97);}
 .btn-primary:disabled{opacity:.6;cursor:not-allowed;}
-.auth-error{
-  color:var(--danger);font-size:12px;margin:8px 0 0;
-  text-align:center;font-weight:700;display:none;
-}
+.auth-error{ color:var(--danger);font-size:12px;margin:8px 0 0; text-align:center;font-weight:700;display:none; }
 
 /* ========= TOPBAR ========= */
 .topbar{
@@ -153,10 +139,7 @@ body{
   background:rgba(255,251,245,.96);backdrop-filter:blur(12px);
   border-bottom:1.5px solid var(--border);flex:0 0 auto;z-index:5;
 }
-.topbar .title{
-  flex:1;font-size:16px;font-weight:800;text-align:center;
-  font-family:'Nanum Myeongjo',serif;
-}
+.topbar .title{ flex:1;font-size:16px;font-weight:800;text-align:center; font-family:'Nanum Myeongjo',serif; }
 .icon-btn{
   width:38px;height:38px;border-radius:50%;border:1.5px solid var(--border);
   background:var(--card);color:var(--text);font-size:17px;
@@ -180,10 +163,7 @@ body{
 
 /* ========= MAIN ========= */
 .main-scroll{padding:22px 18px 30px;}
-.greeting h2{
-  margin:0;font-size:24px;font-weight:800;
-  font-family:'Nanum Myeongjo',serif;color:var(--text);
-}
+.greeting h2{ margin:0;font-size:24px;font-weight:800; font-family:'Nanum Myeongjo',serif;color:var(--text); }
 .greeting p{margin:6px 0 0;font-size:12.5px;color:var(--text2);font-weight:600;}
 .story-row{display:flex;gap:16px;overflow-x:auto;padding:22px 2px 8px;scrollbar-width:none;}
 .story-row::-webkit-scrollbar{display:none;}
@@ -193,10 +173,7 @@ body{
   padding:3px;border-radius:50%;
   background:linear-gradient(135deg,var(--accent),var(--accent2));
 }
-.story-name{
-  font-size:11px;color:var(--text2);font-weight:800;
-  font-family:'Gaegu',cursive;font-size:14px;
-}
+.story-name{ font-size:11px;color:var(--text2);font-weight:800; font-family:'Gaegu',cursive;font-size:14px; }
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;}
 .menu-card{
   background:var(--card);border:1.5px solid var(--border);
@@ -208,10 +185,7 @@ body{
 .menu-card:active{transform:scale(.97);box-shadow:0 1px 4px rgba(58,47,40,.08);}
 .mc-icon{font-size:26px;}
 .mc-title{font-weight:800;font-size:14.5px;}
-.mc-sub{
-  font-size:11px;color:var(--muted);white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:600;
-}
+.mc-sub{ font-size:11px;color:var(--muted);white-space:nowrap; overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:600; }
 .badge{
   position:absolute;top:12px;right:12px;min-width:20px;height:20px;padding:0 6px;
   border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent2));
@@ -222,15 +196,8 @@ body{
 /* ========= CHAT ========= */
 .chat-head{display:flex;align-items:center;gap:11px;flex:1;min-width:0;}
 .chat-head .info{min-width:0; flex: 1; display: flex; flex-direction: column; justify-content: center;}
-.chat-head .nm{
-  font-size:15px;font-weight:800;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;
-}
-.chat-head .st{
-  font-size:11px;color:var(--muted);font-weight:700;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  margin-top: 2px;
-}
+.chat-head .nm{ font-size:15px;font-weight:800;white-space:nowrap; overflow:hidden;text-overflow:ellipsis; }
+.chat-head .st{ font-size:11px;color:var(--muted);font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top: 2px; }
 
 .chat-head.group-mode { justify-content: center; }
 .chat-head.group-mode .info { align-items: center; text-align: center; }
@@ -238,7 +205,6 @@ body{
 .chat-head.group-mode .st { font-size: 14px; color: var(--text); margin-top: 0; }
 
 #screen-chat { background-size: cover; background-position: center; }
-
 #screen-chat .topbar, #screen-chat #msgList, #screen-chat .chat-input-bar, #screen-chat .panel-content {
   position: relative; z-index: 1;
 }
@@ -320,7 +286,7 @@ body{
 .sticker-category button:hover{border-color:var(--accent);background:#fff;transform:scale(1.05);}
 .sticker-category img{max-width:100%;max-height:100%;object-fit:contain;}
 
-/* ========= MENSAJES DE SISTEMA Y DIVISOR ========= */
+/* ========= MENSAJES DE SISTEMA ========= */
 .msg-system{ display:flex;justify-content:center;width:100%;margin:14px 0;animation:fade .3s ease; }
 .msg-system span{
   display:inline-block;background:rgba(232,184,75,.15);
@@ -378,8 +344,7 @@ body{
 }
 .profile-bottom {
   height: 45%;
-  /* background-color será puesto por JS según el usuario */
-  background-color: #5d5c46;
+  background-color: #5d5c46; /* JS lo cambia */
   background-image: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
   background-size: 15px 15px;
   position: relative;
@@ -645,7 +610,6 @@ input[type=range]:focus { outline: none; }
 
     <div class="profile-screen-content">
       <div class="profile-cover">
-        <!-- 👇 Aquí irá el Banner del usuario -->
         <div class="profile-cover-bg" id="profileCoverBg"></div>
       </div>
       
@@ -681,8 +645,14 @@ input[type=range]:focus { outline: none; }
       <div id="set-general">
         <div class="section-label" data-i18n="settings.prefs">Mi Perfil</div>
         <div class="settings-group">
-          
-          <!-- NUEVO: Foto de Banner -->
+          <div class="set-row">
+            <span class="ic">👤</span>
+            <span class="tx">Nombre<small>Así te ven los demás</small></span>
+          </div>
+          <div class="set-row">
+            <input id="setName" class="edit" type="text" maxlength="20" placeholder="Tu nombre">
+          </div>
+
           <div class="set-row">
             <span class="ic">🖼️</span>
             <span class="tx">Foto de Banner<small>Fondo de tu perfil</small></span>
@@ -690,13 +660,26 @@ input[type=range]:focus { outline: none; }
             <button class="icon-btn" onclick="document.getElementById('fileBanner').click()" style="width:auto;padding:0 14px;border-radius:20px;font-size:13px">Subir</button>
           </div>
 
-          <!-- NUEVO: Color de Panel -->
           <div class="set-row">
             <span class="ic">🎨</span>
             <span class="tx">Color de Perfil<small>El color de tu panel</small></span>
             <input type="color" id="setPanelColor" style="width:40px;height:40px;padding:0;border:none;border-radius:50%;overflow:hidden;cursor:pointer" onchange="savePanelColor(this.value)">
           </div>
 
+          <div class="set-row">
+            <span class="ic">💭</span>
+            <span class="tx">Estado<small>¿Qué estás haciendo?</small></span>
+          </div>
+          <div class="set-row">
+            <input id="setStatus" class="edit" type="text" maxlength="60" placeholder="Escribe tu estado...">
+          </div>
+        </div>
+        <div style="padding:0 18px 8px">
+          <button class="save-btn" onclick="saveProfile()">💾 Guardar cambios</button>
+        </div>
+
+        <div class="section-label" data-i18n="settings.prefs">Preferencias</div>
+        <div class="settings-group">
           <div class="set-row">
             <span class="ic">🌐</span>
             <span class="tx" data-i18n="settings.lang">Idioma de la app</span>
@@ -832,8 +815,6 @@ const TRANSLATIONS = {
     "calls.tab_history": "Historial",
     "calls.tab_contacts": "Contactos",
     "status.title": "Perfil",
-    "status.chat": "Chatear",
-    "status.call": "Llamar",
     "settings.title": "Configuración",
     "settings.tab_general": "General",
     "settings.tab_audio": "Audio",
@@ -886,8 +867,6 @@ const TRANSLATIONS = {
     "calls.tab_history": "History",
     "calls.tab_contacts": "Contacts",
     "status.title": "Profile",
-    "status.chat": "Chat",
-    "status.call": "Call",
     "settings.title": "Settings",
     "settings.tab_general": "General",
     "settings.tab_audio": "Audio",
@@ -1211,7 +1190,6 @@ async function doAuth(){
       registering = true;
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       const color = pickColor();
-      // Añadimos bannerUrl y panelColor por defecto
       const profile = { name, email, color, avatarUrl: null, bannerUrl: null, panelColor: '#5d5c46', status: '¡Hola! Acabo de unirme a Aurora ✨', createdAt: Date.now(), lastSeen: Date.now() };
       await setDoc(doc(db, 'users', cred.user.uid), profile);
       state.user = cred.user; state.profile = profile; registering = false;
@@ -1406,7 +1384,7 @@ function openChat(chatId, name, emoji, color, subtitle){
   } else {
     chatHead.classList.remove('group-mode');
     screenChat.classList.remove('group-bg');
-    screenChat.style.backgroundImage = 'none'; // Hereda el fondo global del .phone
+    screenChat.style.backgroundImage = 'none'; 
     $('chatAvatar').style.display = 'grid';
     
     stopHeartbeat();
@@ -1444,7 +1422,7 @@ function openChat(chatId, name, emoji, color, subtitle){
 
       renderMessages(msgs);
       
-      // Forzar el scroll al fondo inmediatamente, sin esperas
+      // Forzar el scroll al fondo inmediatamente
       const box = $('msgList');
       box.scrollTop = box.scrollHeight;
     },
@@ -1659,18 +1637,16 @@ function renderStatus(uid){
   const coverBg = $('profileCoverBg');
   const panel = $('profileBottomPanel');
   
-  // Banner personalizado (o el fondo global por defecto)
   if (u.bannerUrl) {
     coverBg.style.backgroundImage = `url('${u.bannerUrl}')`;
   } else {
     coverBg.style.backgroundImage = `url('wallpapers/menu-bg.jpg')`;
   }
   
-  // Color personalizado del panel
   if (u.panelColor) {
     panel.style.backgroundColor = u.panelColor;
   } else {
-    panel.style.backgroundColor = '#5d5c46'; // Color por defecto
+    panel.style.backgroundColor = '#5d5c46';
   }
 }
 function statusBack(){ go(state.previousScreen || 'main'); }
@@ -1760,6 +1736,8 @@ function switchSettingsTab(tab) {
 
 function renderSettings(){
   if(!state.profile) return;
+  $('setName').value = state.profile.name || '';
+  $('setStatus').value = state.profile.status || '';
   $('setLanguage').value = state.settings.language;
   $('tgNotifGroup').checked = state.settings.notifGroup;
   $('tgNotifPrivate').checked = state.settings.notifPrivate;
@@ -1768,7 +1746,6 @@ function renderSettings(){
   $('tgSound').checked = state.settings.sound; 
   $('rangeSfx').value = state.settings.sfxVolume;
   
-  // Poner el color actual en el selector
   if (state.profile && state.profile.panelColor) {
     $('setPanelColor').value = state.profile.panelColor;
   }
