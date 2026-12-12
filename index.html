@@ -46,6 +46,18 @@ body{
     box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 30px 80px rgba(0,0,0,.5);}
 }
 
+/* Capa semitransparente para que los menús se lean bien sobre la foto */
+.screen{
+  position:absolute;inset:0;display:none;flex-direction:column;
+}
+.screen.active{display:flex;animation:fade .3s ease;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* Excepciones: Chat y Perfil no llevan esta capa */
+
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{width:0;}
+
 /* ========= SPLASH ========= */
 #splash{
   background:radial-gradient(circle at 50% 42%,#FFF4DC 0%,#FFE8C7 60%,#FFFBF5 100%);
@@ -226,11 +238,7 @@ body{
 .chat-head.group-mode .st { font-size: 14px; color: var(--text); margin-top: 0; }
 
 #screen-chat { background-size: cover; background-position: center; }
-#screen-chat.group-bg::before {
-  content: ''; position: absolute; inset: 0;
-  background: rgba(255, 251, 245, 0.85);
-  z-index: 0; pointer-events: none;
-}
+
 #screen-chat .topbar, #screen-chat #msgList, #screen-chat .chat-input-bar, #screen-chat .panel-content {
   position: relative; z-index: 1;
 }
