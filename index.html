@@ -1794,7 +1794,27 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('service-worker.js').catch(err => console.warn('⚠️ SW error:', err));
   });
 }
-
+  
+  // ========= DETENER MÚSICA EN SEGUNDO PLANO =========
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    // La app ha pasado a segundo plano (minimizada o en otra pestaña)
+    if (bgMusic) {
+      bgMusic.pause();
+    }
+  } else if (document.visibilityState === 'visible') {
+    // La app ha vuelto a primer plano
+    if (bgMusic && state.settings.music && !state.settings.dnd && currentBGM) {
+      // Reanudamos el AudioContext por si iOS lo suspendió
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      // Le damos play de nuevo
+      bgMusic.play().catch(() => {});
+    }
+  }
+});
+  
 // Exponer al HTML
 window.go = go; 
 window.switchAuth = switchAuth; 
