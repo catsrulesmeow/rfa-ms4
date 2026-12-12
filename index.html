@@ -572,7 +572,7 @@ input[type=range]:focus { outline: none; }
     <div class="splash-inner">
       <div class="logo-orb">✦</div>
       <h1 class="logo">AURORA</h1>
-      <p class="logo-sub">messenger of friends</p>
+      <p class="logo-sub" data-i18n="logo.sub">messenger of friends</p>
     </div>
   </section>
 
@@ -580,7 +580,7 @@ input[type=range]:focus { outline: none; }
   <section id="loading" class="screen">
     <div class="splash-inner">
       <div class="spinner"></div>
-      <p class="loading-text" id="loadingText">Conectando con Aurora...</p>
+      <p class="loading-text" id="loadingText" data-i18n="load.connect">Conectando con Aurora...</p>
       <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
       <p class="loading-sub" id="loadingSub">0%</p>
     </div>
@@ -589,32 +589,32 @@ input[type=range]:focus { outline: none; }
   <!-- AUTH -->
   <section id="auth" class="screen">
     <div class="auth-card">
-      <h1 id="authTitle">Bienvenido</h1>
-      <p class="sub" id="authSub">Inicia sesión en Aurora</p>
+      <h1 id="authTitle" data-i18n="auth.welcome">Bienvenido</h1>
+      <p class="sub" id="authSub" data-i18n="auth.subtitle">Inicia sesión en Aurora</p>
 
       <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLogin" onclick="switchAuth('login')">Entrar</button>
-        <button class="auth-tab" id="tabRegister" onclick="switchAuth('register')">Registro</button>
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuth('login')" data-i18n="auth.login">Entrar</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchAuth('register')" data-i18n="auth.register">Registro</button>
       </div>
 
       <div id="registerFields" style="display:none">
         <div class="field">
-          <label>Tu nombre</label>
-          <input id="regName" type="text" placeholder="Cómo te llamas" maxlength="20">
+          <label data-i18n="auth.name_label">Tu nombre</label>
+          <input id="regName" type="text" placeholder="Cómo te llamas" maxlength="20" data-i18n-placeholder="auth.name_ph">
         </div>
-        <p style="font-size:12px;color:var(--muted);margin:0 0 15px 4px;">Podrás poner una foto de perfil al entrar.</p>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 15px 4px;" data-i18n="auth.name_sub">Podrás poner una foto de perfil al entrar.</p>
       </div>
 
       <div class="field">
-        <label>Correo electrónico</label>
-        <input id="authEmail" type="email" placeholder="tu@correo.com" autocomplete="email">
+        <label data-i18n="auth.email_label">Correo electrónico</label>
+        <input id="authEmail" type="email" placeholder="tu@correo.com" autocomplete="email" data-i18n-placeholder="auth.email_ph">
       </div>
       <div class="field">
-        <label>Contraseña</label>
-        <input id="authPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="off">
+        <label data-i18n="auth.pass_label">Contraseña</label>
+        <input id="authPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="off" data-i18n-placeholder="auth.pass_ph">
       </div>
 
-      <button class="btn-primary" id="authBtn" onclick="doAuth()">Entrar</button>
+      <button class="btn-primary" id="authBtn" onclick="doAuth()" data-i18n="auth.btn_login">Entrar</button>
       <p class="auth-error" id="authError"></p>
     </div>
   </section>
@@ -628,31 +628,31 @@ input[type=range]:focus { outline: none; }
     </header>
     <div class="scroll main-scroll">
       <div class="greeting">
-        <h2>Hola, <span id="mainName">...</span></h2>
-        <p id="mainSub">Cargando...</p>
+        <h2><span data-i18n="main.hello">Hola</span>, <span id="mainName">...</span></h2>
+        <p id="mainSub" data-i18n="main.sub_loading">Cargando...</p>
       </div>
       <div class="story-row" id="storyRow"></div>
       <div class="menu-grid">
         <button class="menu-card" onclick="openGroupChat()">
           <span class="mc-icon">💬</span>
-          <span class="mc-title">Chat grupal</span>
+          <span class="mc-title" data-i18n="main.group_chat">Chat grupal</span>
           <span class="mc-sub" id="groupSub">Aurora · Group</span>
           <span class="badge" id="groupBadge" style="display:none">0</span>
         </button>
         <button class="menu-card" onclick="go('screen-private')">
           <span class="mc-icon">✉️</span>
-          <span class="mc-title">Chats privados</span>
-          <span class="mc-sub">Habla en privado</span>
+          <span class="mc-title" data-i18n="main.private_chat">Chats privados</span>
+          <span class="mc-sub" data-i18n="main.private_sub">Habla en privado</span>
         </button>
         <button class="menu-card" onclick="go('screen-calls')">
           <span class="mc-icon">📞</span>
-          <span class="mc-title">Llamadas</span>
-          <span class="mc-sub">Historial y contactos</span>
+          <span class="mc-title" data-i18n="main.calls">Llamadas</span>
+          <span class="mc-sub" data-i18n="main.calls_sub">Historial y contactos</span>
         </button>
         <button class="menu-card" onclick="go('settings')">
           <span class="mc-icon">⚙️</span>
-          <span class="mc-title">Configuración</span>
-          <span class="mc-sub">Tu perfil y ajustes</span>
+          <span class="mc-title" data-i18n="main.settings">Configuración</span>
+          <span class="mc-sub" data-i18n="main.settings_sub">Tu perfil y ajustes</span>
         </button>
       </div>
     </div>
@@ -662,7 +662,7 @@ input[type=range]:focus { outline: none; }
   <section id="screen-private" class="screen">
     <header class="topbar">
       <button class="icon-btn" onclick="go('main')">←</button>
-      <div class="title">Chats privados</div>
+      <div class="title" data-i18n="main.private_chat">Chats privados</div>
       <div class="spacer"></div>
     </header>
     <div class="scroll" id="privateList"></div>
@@ -690,7 +690,7 @@ input[type=range]:focus { outline: none; }
     <div class="panel-content" id="panelStickers">
       <div class="sticker-tabs" id="stickerTabs"></div>
       <div class="sticker-grids" id="stickerGrids">
-        <div class="empty" style="grid-column:span 4;padding:10px">Buscando stickers...</div>
+        <div class="empty" style="grid-column:span 4;padding:10px" data-i18n="chat.searching_stickers">Buscando stickers...</div>
       </div>
     </div>
 
@@ -700,7 +700,7 @@ input[type=range]:focus { outline: none; }
       <button class="icon-btn" id="btnPhoto" onclick="document.getElementById('photoInput').click()" style="width:40px;height:40px;font-size:19px;background:transparent;border:none;display:none">📷</button>
       <button class="icon-btn" id="btnSticker" onclick="toggleStickerPanel()" style="width:40px;height:40px;font-size:19px;background:transparent;border:none;display:none">🎨</button>
       
-      <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500">
+      <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500" data-i18n-placeholder="chat.input_ph">
       <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
   </section>
@@ -709,12 +709,12 @@ input[type=range]:focus { outline: none; }
   <section id="screen-calls" class="screen">
     <header class="topbar">
       <button class="icon-btn" onclick="go('main')">←</button>
-      <div class="title">Llamadas</div>
+      <div class="title" data-i18n="main.calls">Llamadas</div>
       <div class="spacer"></div>
     </header>
     <div class="tabs">
-      <button class="tab active" id="tabHistory" onclick="setCallTab('history')">Historial</button>
-      <button class="tab" id="tabContacts" onclick="setCallTab('contacts')">Contactos</button>
+      <button class="tab active" id="tabHistory" onclick="setCallTab('history')" data-i18n="calls.tab_history">Historial</button>
+      <button class="tab" id="tabContacts" onclick="setCallTab('contacts')" data-i18n="calls.tab_contacts">Contactos</button>
     </div>
     <div class="scroll" id="callsBody"></div>
   </section>
@@ -723,7 +723,7 @@ input[type=range]:focus { outline: none; }
   <section id="screen-status" class="screen">
     <header class="topbar">
       <button class="icon-btn" onclick="statusBack()">←</button>
-      <div class="title">Perfil</div>
+      <div class="title" data-i18n="status.title">Perfil</div>
       <div class="spacer"></div>
     </header>
     <div class="scroll">
@@ -733,8 +733,8 @@ input[type=range]:focus { outline: none; }
         <p class="status-msg" id="statusMsg"></p>
       </div>
       <div class="status-actions">
-        <button class="btn-chat" onclick="chatFromStatus()">💬 Chatear</button>
-        <button class="btn-call" onclick="callFromStatus()">📞 Llamar</button>
+        <button class="btn-chat" onclick="chatFromStatus()" data-i18n="status.chat">💬 Chatear</button>
+        <button class="btn-call" onclick="callFromStatus()" data-i18n="status.call">📞 Llamar</button>
       </div>
       <div class="status-phone" id="statusPhone"></div>
     </div>
@@ -744,24 +744,24 @@ input[type=range]:focus { outline: none; }
   <section id="settings" class="screen">
     <header class="topbar">
       <button class="icon-btn" onclick="go('main')">←</button>
-      <div class="title">Configuración</div>
+      <div class="title" data-i18n="settings.title">Configuración</div>
       <div class="spacer"></div>
     </header>
     
     <!-- Pestañas de Ajustes -->
     <div class="tabs" style="margin-bottom: 0;">
-      <button class="tab active" id="tabSetGeneral" onclick="switchSettingsTab('general')">General</button>
-      <button class="tab" id="tabSetAudio" onclick="switchSettingsTab('audio')">Audio</button>
+      <button class="tab active" id="tabSetGeneral" onclick="switchSettingsTab('general')" data-i18n="settings.tab_general">General</button>
+      <button class="tab" id="tabSetAudio" onclick="switchSettingsTab('audio')" data-i18n="settings.tab_audio">Audio</button>
     </div>
 
     <div class="scroll" id="settingsScroll">
       <!-- PESTAÑA: GENERAL -->
       <div id="set-general">
-        <div class="section-label">Preferencias</div>
+        <div class="section-label" data-i18n="settings.prefs">Preferencias</div>
         <div class="settings-group">
           <div class="set-row">
             <span class="ic">🌐</span>
-            <span class="tx">Idioma de la app</span>
+            <span class="tx" data-i18n="settings.lang">Idioma de la app</span>
             <select id="setLanguage" class="edit" style="flex:0 0 120px;" onchange="changeLanguage(this.value)">
               <option value="es">Español</option>
               <option value="en">English</option>
@@ -769,7 +769,7 @@ input[type=range]:focus { outline: none; }
           </div>
           <div class="set-row">
             <span class="ic">💬</span>
-            <span class="tx">Notis Chat Grupal<small>Avisos de mensajes en el grupo</small></span>
+            <span class="tx"><span data-i18n="settings.notif_group">Notis Chat Grupal</span><small data-i18n="settings.notif_group_sub">Avisos de mensajes en el grupo</small></span>
             <label class="switch">
               <input type="checkbox" id="tgNotifGroup" onchange="toggleNotifGroup(this.checked)">
               <span class="slider"></span>
@@ -777,7 +777,7 @@ input[type=range]:focus { outline: none; }
           </div>
           <div class="set-row">
             <span class="ic">✉️</span>
-            <span class="tx">Notis Chat Privado<small>Avisos de mensajes privados</small></span>
+            <span class="tx"><span data-i18n="settings.notif_private">Notis Chat Privado</span><small data-i18n="settings.notif_private_sub">Avisos de mensajes privados</small></span>
             <label class="switch">
               <input type="checkbox" id="tgNotifPrivate" onchange="toggleNotifPrivate(this.checked)">
               <span class="slider"></span>
@@ -785,44 +785,44 @@ input[type=range]:focus { outline: none; }
           </div>
         </div>
 
-        <div class="section-label">Cuenta</div>
+        <div class="section-label" data-i18n="settings.account">Cuenta</div>
         <div class="settings-group" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
-          <button class="danger-btn" onclick="logout()">🚪 Cerrar sesión</button>
+          <button class="danger-btn" onclick="logout()" data-i18n="settings.logout">🚪 Cerrar sesión</button>
         </div>
       </div>
 
       <!-- PESTAÑA: AUDIO -->
       <div id="set-audio" style="display:none;">
-        <div class="section-label">Música de Fondo</div>
+        <div class="section-label" data-i18n="settings.music">Música de Fondo</div>
         <div class="settings-group" style="padding:15px 16px;">
           <div class="set-row" style="padding:0 0 10px 0; border:none;">
             <span class="ic">🎵</span>
-            <span class="tx">Activar música<small>Sonido de ambiente en los menús</small></span>
+            <span class="tx"><span data-i18n="settings.music_on">Activar música</span><small data-i18n="settings.music_on_sub">Sonido de ambiente en los menús</small></span>
             <label class="switch">
               <input type="checkbox" id="tgMusic" checked onchange="toggleMusic(this.checked)">
               <span class="slider"></span>
             </label>
           </div>
-          <div style="font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:700;">Intensidad</div>
+          <div style="font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:700;" data-i18n="settings.intensity">Intensidad</div>
           <input type="range" id="rangeMusic" min="0" max="1" step="0.05" value="0.35" oninput="changeMusicVolume(this.value)">
         </div>
 
-        <div class="section-label">Efectos de Sonido</div>
+        <div class="section-label" data-i18n="settings.sfx">Efectos de Sonido</div>
         <div class="settings-group" style="padding:15px 16px;">
           <div class="set-row" style="padding:0 0 10px 0; border:none;">
             <span class="ic">🔊</span>
-            <span class="tx">Activar efectos<small>Sonidos de stickers y botones</small></span>
+            <span class="tx"><span data-i18n="settings.sfx_on">Activar efectos</span><small data-i18n="settings.sfx_on_sub">Sonidos de stickers y botones</small></span>
             <label class="switch">
               <input type="checkbox" id="tgSound" checked onchange="toggleSfx(this.checked)">
               <span class="slider"></span>
             </label>
           </div>
-          <div style="font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:700;">Intensidad</div>
+          <div style="font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:700;" data-i18n="settings.intensity">Intensidad</div>
           <input type="range" id="rangeSfx" min="0" max="1" step="0.05" value="0.5" oninput="changeSfxVolume(this.value)">
         </div>
       </div>
       
-      <div class="version">Aurora Messenger · v1.5 · hecho con cariño ✨</div>
+      <div class="version" data-i18n="settings.version">Aurora Messenger · v1.5 · hecho con cariño ✨</div>
     </div>
   </section>
 
@@ -830,9 +830,9 @@ input[type=range]:focus { outline: none; }
   <div class="call-overlay" id="callOverlay">
     <div class="call-avatar" id="callAvatar"><img src="default-avatar.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>
     <div class="call-name" id="callName">...</div>
-    <div class="call-status" id="callStatus">Llamando...</div>
+    <div class="call-status" id="callStatus" data-i18n="call.calling">Llamando...</div>
     <button class="call-end" onclick="endCall()">📵</button>
-    <div class="call-hint">Pulsa para colgar</div>
+    <div class="call-hint" data-i18n="call.hint">Pulsa para colgar</div>
   </div>
 
 </div>
@@ -861,6 +861,133 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+// ========= DICCIONARIO DE TRADUCCIONES =========
+const TRANSLATIONS = {
+  es: {
+    "logo.sub": "messenger of friends",
+    "load.connect": "Conectando con Aurora...",
+    "auth.welcome": "Bienvenido",
+    "auth.subtitle": "Inicia sesión en Aurora",
+    "auth.login": "Entrar",
+    "auth.register": "Registro",
+    "auth.name_label": "Tu nombre",
+    "auth.name_ph": "Cómo te llamas",
+    "auth.name_sub": "Podrás poner una foto de perfil al entrar.",
+    "auth.email_label": "Correo electrónico",
+    "auth.email_ph": "tu@correo.com",
+    "auth.pass_label": "Contraseña",
+    "auth.pass_ph": "Mínimo 6 caracteres",
+    "auth.btn_login": "Entrar",
+    "auth.btn_register": "Crear cuenta",
+    "main.hello": "Hola",
+    "main.sub_loading": "Cargando...",
+    "main.group_chat": "Chat grupal",
+    "main.private_chat": "Chats privados",
+    "main.private_sub": "Habla en privado",
+    "main.calls": "Llamadas",
+    "main.calls_sub": "Historial y contactos",
+    "main.settings": "Configuración",
+    "main.settings_sub": "Tu perfil y ajustes",
+    "chat.searching_stickers": "Buscando stickers...",
+    "chat.input_ph": "Escribe un mensaje...",
+    "calls.tab_history": "Historial",
+    "calls.tab_contacts": "Contactos",
+    "status.title": "Perfil",
+    "status.chat": "💬 Chatear",
+    "status.call": "📞 Llamar",
+    "settings.title": "Configuración",
+    "settings.tab_general": "General",
+    "settings.tab_audio": "Audio",
+    "settings.prefs": "Preferencias",
+    "settings.lang": "Idioma de la app",
+    "settings.notif_group": "Notis Chat Grupal",
+    "settings.notif_group_sub": "Avisos de mensajes en el grupo",
+    "settings.notif_private": "Notis Chat Privado",
+    "settings.notif_private_sub": "Avisos de mensajes privados",
+    "settings.account": "Cuenta",
+    "settings.logout": "🚪 Cerrar sesión",
+    "settings.music": "Música de Fondo",
+    "settings.music_on": "Activar música",
+    "settings.music_on_sub": "Sonido de ambiente en los menús",
+    "settings.intensity": "Intensidad",
+    "settings.sfx": "Efectos de Sonido",
+    "settings.sfx_on": "Activar efectos",
+    "settings.sfx_on_sub": "Sonidos de stickers y botones",
+    "settings.version": "Aurora Messenger · v1.5 · hecho con cariño ✨",
+    "call.calling": "Llamando...",
+    "call.hint": "Pulsa para colgar"
+  },
+  en: {
+    "logo.sub": "messenger of friends",
+    "load.connect": "Connecting to Aurora...",
+    "auth.welcome": "Welcome",
+    "auth.subtitle": "Log in to Aurora",
+    "auth.login": "Login",
+    "auth.register": "Register",
+    "auth.name_label": "Your name",
+    "auth.name_ph": "What's your name",
+    "auth.name_sub": "You can set a profile picture once you enter.",
+    "auth.email_label": "Email",
+    "auth.email_ph": "you@email.com",
+    "auth.pass_label": "Password",
+    "auth.pass_ph": "At least 6 characters",
+    "auth.btn_login": "Log in",
+    "auth.btn_register": "Create account",
+    "main.hello": "Hello",
+    "main.sub_loading": "Loading...",
+    "main.group_chat": "Group chat",
+    "main.private_chat": "Private chats",
+    "main.private_sub": "Talk in private",
+    "main.calls": "Calls",
+    "main.calls_sub": "History and contacts",
+    "main.settings": "Settings",
+    "main.settings_sub": "Your profile and settings",
+    "chat.searching_stickers": "Searching stickers...",
+    "chat.input_ph": "Type a message...",
+    "calls.tab_history": "History",
+    "calls.tab_contacts": "Contacts",
+    "status.title": "Profile",
+    "status.chat": "💬 Chat",
+    "status.call": "📞 Call",
+    "settings.title": "Settings",
+    "settings.tab_general": "General",
+    "settings.tab_audio": "Audio",
+    "settings.prefs": "Preferences",
+    "settings.lang": "App language",
+    "settings.notif_group": "Group Chat Notifications",
+    "settings.notif_group_sub": "Alerts for group messages",
+    "settings.notif_private": "Private Chat Notifications",
+    "settings.notif_private_sub": "Alerts for private messages",
+    "settings.account": "Account",
+    "settings.logout": "🚪 Log out",
+    "settings.music": "Background Music",
+    "settings.music_on": "Enable music",
+    "settings.music_on_sub": "Ambient sound in menus",
+    "settings.intensity": "Intensity",
+    "settings.sfx": "Sound Effects",
+    "settings.sfx_on": "Enable effects",
+    "settings.sfx_on_sub": "Sticker and button sounds",
+    "settings.version": "Aurora Messenger · v1.5 · made with love ✨",
+    "call.calling": "Calling...",
+    "call.hint": "Tap to hang up"
+  }
+};
+
+function applyLanguage(lang) {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
+      el.textContent = TRANSLATIONS[lang][key];
+    }
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
+      el.placeholder = TRANSLATIONS[lang][key];
+    }
+  });
+}
 
 // ========= UTILES =========
 const $ = id => document.getElementById(id);
@@ -904,7 +1031,6 @@ bgMusic.crossOrigin = "anonymous";
 let bgMusicSource = null;
 let bgMusicGain = audioCtx.createGain();
 
-// Conectar el GainNode general
 bgMusicGain.connect(audioCtx.destination);
 
 let currentBGM = '';
@@ -914,12 +1040,10 @@ document.addEventListener('click', () => {
   if (!userInteracted) {
     userInteracted = true;
     
-    // Desbloquear el audio context en iOS
     if (audioCtx.state === 'suspended') {
       audioCtx.resume();
     }
 
-    // Crear el MediaElementSource solo una vez
     if (!bgMusicSource) {
       try {
         bgMusicSource = audioCtx.createMediaElementSource(bgMusic);
@@ -994,7 +1118,6 @@ function changeBGM(url) {
   currentBGM = url;
   bgMusic.src = url;
   
-  // Aplicar volumen usando GainNode
   if (bgMusicGain) bgMusicGain.gain.value = state.settings.musicVolume;
 
   bgMusic.onerror = () => {
@@ -1042,11 +1165,10 @@ function changeMusicVolume(val) {
   state.settings.musicVolume = v;
   localStorage.setItem('aurora_music_vol', v);
   
-  // Controlar volumen con Web Audio API
   if (bgMusicGain) {
     bgMusicGain.gain.value = v;
   } else {
-    bgMusic.volume = v; // Fallback
+    bgMusic.volume = v; 
   }
 }
 
@@ -1059,6 +1181,7 @@ function changeSfxVolume(val) {
 function changeLanguage(lang) {
   state.settings.language = lang;
   localStorage.setItem('aurora_lang', lang);
+  applyLanguage(lang);
 }
 
 // ========= NAVEGACIÓN =========
@@ -1077,6 +1200,9 @@ function go(id){
 
 // ========= SPLASH + BOOT =========
 window.addEventListener('load', () => {
+  // Aplicar el idioma guardado al cargar
+  applyLanguage(state.settings.language);
+
   setTimeout(() => {
     go('loading');
     let p = 0;
@@ -1085,10 +1211,12 @@ window.addEventListener('load', () => {
       if(p > 100) p = 100;
       $('progressFill').style.width = p + '%';
       $('loadingSub').textContent = p + '%';
-      $('loadingText').textContent =
-        p < 30 ? 'Conectando con Aurora...' :
-        p < 60 ? 'Cargando tu perfil...' :
-        p < 90 ? 'Sincronizando mensajes...' : '¡Todo listo!';
+      
+      if(p < 30) $('loadingText').textContent = TRANSLATIONS[state.settings.language]["load.connect"];
+      else if(p < 60) $('loadingText').textContent = state.settings.language === 'es' ? 'Cargando tu perfil...' : 'Loading your profile...';
+      else if(p < 90) $('loadingText').textContent = state.settings.language === 'es' ? 'Sincronizando mensajes...' : 'Syncing messages...';
+      else $('loadingText').textContent = state.settings.language === 'es' ? '¡Todo listo!' : 'All set!';
+
       if(p >= 100){
         clearInterval(iv);
         setTimeout(() => {
@@ -1124,9 +1252,9 @@ function switchAuth(mode){
   $('tabLogin').classList.toggle('active', mode === 'login');
   $('tabRegister').classList.toggle('active', mode === 'register');
   $('registerFields').style.display = mode === 'register' ? 'block' : 'none';
-  $('authBtn').textContent = mode === 'register' ? 'Crear cuenta' : 'Entrar';
-  $('authTitle').textContent = mode === 'register' ? 'Crear cuenta' : 'Bienvenido';
-  $('authSub').textContent = mode === 'register' ? 'Únete a Aurora ✨' : 'Inicia sesión en Aurora';
+  $('authBtn').textContent = mode === 'register' ? TRANSLATIONS[state.settings.language]["auth.btn_register"] : TRANSLATIONS[state.settings.language]["auth.btn_login"];
+  $('authTitle').textContent = mode === 'register' ? (state.settings.language === 'es' ? 'Crear cuenta' : 'Create account') : TRANSLATIONS[state.settings.language]["auth.welcome"];
+  $('authSub').textContent = mode === 'register' ? (state.settings.language === 'es' ? 'Únete a Aurora ✨' : 'Join Aurora ✨') : TRANSLATIONS[state.settings.language]["auth.subtitle"];
   $('authError').style.display = 'none';
 }
 
@@ -1136,13 +1264,13 @@ async function doAuth(){
   const pass = $('authPass').value;
   const err = $('authError');
   err.style.display = 'none';
-  if(!email || !pass){ showErr('Rellena correo y contraseña'); return; }
-  if(pass.length < 6){ showErr('La contraseña debe tener al menos 6 caracteres'); return; }
+  if(!email || !pass){ showErr(state.settings.language === 'es' ? 'Rellena correo y contraseña' : 'Fill in email and password'); return; }
+  if(pass.length < 6){ showErr(state.settings.language === 'es' ? 'La contraseña debe tener al menos 6 caracteres' : 'Password must be at least 6 characters'); return; }
   const btn = $('authBtn'); btn.disabled = true;
   try {
     if(mode === 'register'){
       const name = $('regName').value.trim();
-      if(!name){ showErr('Escribe tu nombre'); btn.disabled = false; return; }
+      if(!name){ showErr(state.settings.language === 'es' ? 'Escribe tu nombre' : 'Enter your name'); btn.disabled = false; return; }
       registering = true;
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       const color = pickColor();
@@ -1155,11 +1283,11 @@ async function doAuth(){
     }
   } catch(e){
     registering = false;
-    let msg = 'Error. Inténtalo de nuevo.';
-    if(e.code === 'auth/email-already-in-use') msg = 'Ese correo ya está registrado.';
-    if(e.code === 'auth/invalid-email') msg = 'Correo no válido.';
-    if(e.code === 'auth/weak-password') msg = 'Contraseña demasiado débil.';
-    if(e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') msg = 'Correo o contraseña incorrectos.';
+    let msg = 'Error.';
+    if(e.code === 'auth/email-already-in-use') msg = state.settings.language === 'es' ? 'Ese correo ya está registrado.' : 'Email already registered.';
+    if(e.code === 'auth/invalid-email') msg = state.settings.language === 'es' ? 'Correo no válido.' : 'Invalid email.';
+    if(e.code === 'auth/weak-password') msg = state.settings.language === 'es' ? 'Contraseña demasiado débil.' : 'Password too weak.';
+    if(e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') msg = state.settings.language === 'es' ? 'Correo o contraseña incorrectos.' : 'Incorrect email or password.';
     showErr(msg);
   } finally { btn.disabled = false; }
 }
@@ -1207,7 +1335,7 @@ function renderActiveUsers(presences) {
   if (state.currentChat !== 'group') return;
   const statusEl = $('chatStatus');
   const active = presences.filter(p => Date.now() - p.ts < 60000);
-  if (active.length === 0) { statusEl.textContent = 'Nadie activo'; return; }
+  if (active.length === 0) { statusEl.textContent = state.settings.language === 'es' ? 'Nadie activo' : 'Nobody active'; return; }
   statusEl.textContent = active.map(p => p.name).join(', ');
 }
 
@@ -1250,7 +1378,7 @@ function subscribeGroup(){
         if(lastChange){
           const m = lastChange.doc.data();
           if(m.senderId !== state.user.uid && m.type !== 'system' && state.currentChat !== 'group' && state.settings.notifGroup){
-            const bodyText = m.type === 'sticker' ? 'Te ha enviado un sticker' : (m.type === 'photo' ? 'Te ha enviado una foto' : m.text);
+            const bodyText = m.type === 'sticker' ? 'Sticker' : (m.type === 'photo' ? 'Photo' : m.text);
             showNotification(`${m.senderName}`, bodyText, () => openGroupChat());
           }
         }
@@ -1270,8 +1398,16 @@ function renderMain(){
   $('mainName').textContent = state.profile.name.split(' ')[0];
   const others = Object.values(state.allUsers);
   const total = state.unread.group || 0;
-  $('mainSub').textContent = total > 0 ? `Tienes ${total} mensaje${total===1?'':'s'} nuevo${total===1?'':'s'}` : (others.length === 0 ? 'Invita a tus amigos a registrarse ✨' : `${others.length} miembro${others.length===1?'':'s'} en Aurora`);
-  $('storyRow').innerHTML = others.length === 0 ? '<div class="empty" style="padding:16px 0;font-size:12px">Aún no hay otros usuarios</div>' : others.map(u => `
+  
+  if (total > 0) {
+    $('mainSub').textContent = state.settings.language === 'es' ? `Tienes ${total} mensajes nuevos` : `You have ${total} new messages`;
+  } else {
+    $('mainSub').textContent = others.length === 0 
+      ? (state.settings.language === 'es' ? 'Invita a tus amigos a registrarse ✨' : 'Invite your friends to sign up ✨')
+      : (state.settings.language === 'es' ? `${others.length} miembros en Aurora` : `${others.length} members in Aurora`);
+  }
+
+  $('storyRow').innerHTML = others.length === 0 ? `<div class="empty" style="padding:16px 0;font-size:12px">${state.settings.language === 'es' ? 'Aún no hay otros usuarios' : 'No other users yet'}</div>` : others.map(u => `
       <div class="story" onclick="openStatus('${u.uid}')">
         <div class="story-ring"><div class="avatar lg"><img src="${u.avatarUrl || DEFAULT_AVATAR}"></div></div>
         <div class="story-name">${esc(u.name.split(' ')[0])}</div>
@@ -1280,18 +1416,20 @@ function renderMain(){
   if(state.groupPreview){
     const short = state.groupPreview.text.length > 22 ? state.groupPreview.text.slice(0,22) + '...' : state.groupPreview.text;
     $('groupSub').textContent = state.groupPreview.sender.split(' ')[0] + ': ' + short;
-  } else { $('groupSub').textContent = 'Sé el primero en escribir'; }
+  } else { 
+    $('groupSub').textContent = state.settings.language === 'es' ? 'Sé el primero en escribir' : 'Be the first to write'; 
+  }
   const gb = $('groupBadge');
   if((state.unread.group || 0) > 0){ gb.style.display = 'grid'; gb.textContent = state.unread.group > 99 ? '99+' : state.unread.group; } else gb.style.display = 'none';
 }
 
 function renderPrivateList(){
   const others = Object.values(state.allUsers);
-  if(others.length === 0){ $('privateList').innerHTML = '<div class="empty">Aún no hay otros usuarios registrados.<br><br>Comparte el enlace con tus amigos para que se registren y puedas chatear con ellos. 💌</div>'; return; }
+  if(others.length === 0){ $('privateList').innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'Aún no hay otros usuarios registrados.' : 'No other registered users yet.'}</div>`; return; }
   $('privateList').innerHTML = others.map(u => `
     <div class="list-item" onclick="openPrivateChat('${u.uid}')">
       <div class="avatar md"><img src="${u.avatarUrl || DEFAULT_AVATAR}"></div>
-      <div class="li-body"><div class="li-title">${esc(u.name)}</div><div class="li-sub">${esc(u.status || 'Sin estado')}</div></div>
+      <div class="li-body"><div class="li-title">${esc(u.name)}</div><div class="li-sub">${esc(u.status || (state.settings.language === 'es' ? 'Sin estado' : 'No status'))}</div></div>
       <div class="li-right"><div class="li-time">${fmtAgo(u.lastSeen || u.createdAt)}</div></div>
     </div>
   `).join('');
@@ -1343,7 +1481,7 @@ function openChat(chatId, name, emoji, color, subtitle){
 
   $('chatName').textContent = name;
   go('screen-chat');
-  $('msgList').innerHTML = '<div class="empty">Cargando mensajes...</div>';
+  $('msgList').innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'Cargando mensajes...' : 'Loading messages...'}</div>`;
 
   const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'desc'), limit(100));
   
@@ -1399,7 +1537,7 @@ function chatBack(){
 function renderMessages(msgs, lastRead){
   const box = $('msgList'); if(!box) return;
   if(!Array.isArray(msgs)) msgs = [];
-  if(msgs.length === 0){ box.innerHTML = '<div class="empty">No hay mensajes aún.<br>¡Sé el primero en escribir! ✨</div>'; return; }
+  if(msgs.length === 0){ box.innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'No hay mensajes aún.<br>¡Sé el primero en escribir! ✨' : 'No messages yet.<br>Be the first to write! ✨'}</div>`; return; }
   const esGrupal = state.currentChat === 'group';
   let html = '', prev = null;
   const myUid = state.user?.uid;
@@ -1409,14 +1547,14 @@ function renderMessages(msgs, lastRead){
     if(!m) return;
 
     if (!dividerMostrado && lastRead > 0 && m.createdAt > lastRead && m.senderId !== myUid) {
-      html += `<div class="msg-divider-wrapper"><div class="msg-divider">Mensajes nuevos</div></div>`;
+      html += `<div class="msg-divider-wrapper"><div class="msg-divider">${state.settings.language === 'es' ? 'Mensajes nuevos' : 'New messages'}</div></div>`;
       dividerMostrado = true;
     }
 
     if(m.type === 'system'){
       if(!esGrupal) { prev = null; return; }
       if(m.senderId === myUid) { prev = null; return; }
-      const texto = m.action === 'join' ? 'ha entrado al chat.' : 'ha salido del chat.';
+      const texto = m.action === 'join' ? (state.settings.language === 'es' ? 'ha entrado al chat.' : 'joined the chat.') : (state.settings.language === 'es' ? 'ha salido del chat.' : 'left the chat.');
       html += `<div class="msg-system"><span>${esc(m.senderName || 'Alguien')} ${texto}</span></div>`;
       prev = null; return;
     }
@@ -1469,7 +1607,6 @@ function playStickerSound(stickerUrl) {
   audio.crossOrigin = "anonymous";
 
   try {
-    // Web Audio API para iOS
     const source = audioCtx.createMediaElementSource(audio);
     const gainNode = audioCtx.createGain();
     gainNode.gain.value = state.settings.sfxVolume;
@@ -1477,7 +1614,6 @@ function playStickerSound(stickerUrl) {
     gainNode.connect(audioCtx.destination);
     audio.play().catch(()=>{});
   } catch(e) {
-    // Fallback para navegadores que no soportan Web Audio bien
     audio.volume = state.settings.sfxVolume;
     audio.play().catch(() => { 
       const fallback = new Audio('stickers/sound.mp3'); 
@@ -1566,7 +1702,7 @@ async function cargarStickersAuto() {
   });
   if (!hasStickers) {
     tabsContainer.innerHTML = '';
-    gridsContainer.innerHTML = `<div class="empty" style="padding:20px;font-size:12px;text-align:center;width:100%">No se encontraron stickers.<br>Asegúrate de que se llamen<br><b>zen-1.gif, zen-2.gif...</b> y estén en <b>stickers/</b>.</div>`;
+    gridsContainer.innerHTML = `<div class="empty" style="padding:20px;font-size:12px;text-align:center;width:100%">${state.settings.language === 'es' ? 'No se encontraron stickers.<br>Asegúrate de que se llamen<br><b>zen-1.gif, zen-2.gif...</b> y estén en <b>stickers/</b>.' : 'No stickers found.<br>Make sure they are named<br><b>zen-1.gif, zen-2.gif...</b> and are in <b>stickers/</b>.'}</div>`;
     return;
   }
   tabsContainer.innerHTML = tabsHtml;
@@ -1588,8 +1724,8 @@ function renderStatus(uid){
   const u = state.allUsers[uid]; if(!u) return;
   const av = $('statusAvatar'); av.innerHTML = `<img src="${u.avatarUrl || DEFAULT_AVATAR}">`;
   av.style.background = 'transparent'; av.style.borderColor = u.color + 'aa';
-  $('statusName').textContent = u.name; $('statusMsg').textContent = '"' + (u.status || 'Sin estado') + '"';
-  $('statusPhone').textContent = 'Miembro desde ' + new Date(u.createdAt || Date.now()).toLocaleDateString('es-ES');
+  $('statusName').textContent = u.name; $('statusMsg').textContent = '"' + (u.status || (state.settings.language === 'es' ? 'Sin estado' : 'No status')) + '"';
+  $('statusPhone').textContent = (state.settings.language === 'es' ? 'Miembro desde ' : 'Member since ') + new Date(u.createdAt || Date.now()).toLocaleDateString(state.settings.language === 'es' ? 'es-ES' : 'en-US');
 }
 function statusBack(){ go(state.previousScreen || 'main'); }
 function chatFromStatus(){ if(state.statusUser) openPrivateChat(state.statusUser); }
@@ -1608,10 +1744,10 @@ async function loadCalls(){
 function renderCalls(){
   const body = $('callsBody');
   if(state.callTab === 'history'){
-    if(!state.calls.length){ body.innerHTML = '<div class="empty">Todavía no hay llamadas.<br>Pulsa en un contacto para llamar. 📞</div>'; return; }
+    if(!state.calls.length){ body.innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'Todavía no hay llamadas.<br>Pulsa en un contacto para llamar. 📞' : 'No calls yet.<br>Tap a contact to call. 📞'}</div>`; return; }
     body.innerHTML = state.calls.map(c => {
       const icon = c.type === 'incoming' ? '↙' : c.type === 'outgoing' ? '↗' : '✖';
-      const label = c.type === 'incoming' ? 'Entrante' : c.type === 'outgoing' ? (c.duration === 0 ? 'Sin respuesta' : 'Saliente') : 'Perdida';
+      const label = c.type === 'incoming' ? (state.settings.language === 'es' ? 'Entrante' : 'Incoming') : c.type === 'outgoing' ? (c.duration === 0 ? (state.settings.language === 'es' ? 'Sin respuesta' : 'Missed') : (state.settings.language === 'es' ? 'Saliente' : 'Outgoing')) : (state.settings.language === 'es' ? 'Perdida' : 'Missed');
       return `<div class="list-item" onclick="startCall('${c.otherUid}')">
         <div class="avatar md"><img src="${c.otherAvatarUrl || DEFAULT_AVATAR}"></div>
         <div class="li-body"><div class="li-title">${esc(c.otherName)}</div><div class="call-type ${c.type}">${icon} ${label}${c.duration ? ' · ' + fmtDur(c.duration) : ''}</div></div>
@@ -1620,11 +1756,11 @@ function renderCalls(){
     }).join('');
   } else {
     const others = Object.values(state.allUsers);
-    if(!others.length){ body.innerHTML = '<div class="empty">No hay otros usuarios todavía.</div>'; return; }
-    body.innerHTML = `<div class="section-label">Miembros · ${others.length}</div>` + others.map(u => `
+    if(!others.length){ body.innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'No hay otros usuarios todavía.' : 'No other users yet.'}</div>`; return; }
+    body.innerHTML = `<div class="section-label">${state.settings.language === 'es' ? 'Miembros' : 'Members'} · ${others.length}</div>` + others.map(u => `
         <div class="list-item">
           <div class="avatar md" onclick="event.stopPropagation();openStatus('${u.uid}')"><img src="${u.avatarUrl || DEFAULT_AVATAR}"></div>
-          <div class="li-body" onclick="openStatus('${u.uid}')"><div class="li-title">${esc(u.name)}</div><div class="li-sub">${esc(u.status || 'Sin estado')}</div></div>
+          <div class="li-body" onclick="openStatus('${u.uid}')"><div class="li-title">${esc(u.name)}</div><div class="li-sub">${esc(u.status || (state.settings.language === 'es' ? 'Sin estado' : 'No status'))}</div></div>
           <button class="icon-btn" onclick="event.stopPropagation();startCall('${u.uid}')">📞</button>
         </div>
       `).join('');
@@ -1638,11 +1774,11 @@ function startCall(uid){
   callState = { user:uid, seconds:0, connected:false, timer:null, answerTimeout:null };
   const av = $('callAvatar'); av.innerHTML = `<img src="${u.avatarUrl || DEFAULT_AVATAR}">`;
   av.style.background = 'transparent'; av.style.borderColor = u.color + 'aa';
-  $('callName').textContent = u.name; $('callStatus').textContent = 'Llamando...';
+  $('callName').textContent = u.name; $('callStatus').textContent = TRANSLATIONS[state.settings.language]["call.calling"];
   $('callOverlay').classList.add('show');
   const willAnswer = Math.random() > 0.2;
   callState.answerTimeout = setTimeout(() => {
-    if(!willAnswer){ $('callStatus').textContent = 'No disponible'; setTimeout(() => endCall(true), 1600); return; }
+    if(!willAnswer){ $('callStatus').textContent = state.settings.language === 'es' ? 'No disponible' : 'Unavailable'; setTimeout(() => endCall(true), 1600); return; }
     callState.connected = true; $('callStatus').textContent = '00:00';
     callState.timer = setInterval(() => { callState.seconds++; $('callStatus').textContent = fmtDur(callState.seconds); }, 1000);
   }, 2200 + Math.random()*1200);
@@ -1716,7 +1852,7 @@ function compressImage(file, callback, maxSize = 200) {
 
 window.handlePhotoUpload = (input) => { const file = input.files[0]; if(!file) return; compressImage(file, (base64) => { sendPhoto(base64); }, 800); input.value = ''; };
 
-async function logout(){ if(!confirm('¿Cerrar sesión?')) return; cleanup(); try { await signOut(auth); } catch(e){} }
+async function logout(){ if(!confirm(state.settings.language === 'es' ? '¿Cerrar sesión?' : 'Log out?')) return; cleanup(); try { await signOut(auth); } catch(e){} }
 
 function beep(freq = 880){
   try {
@@ -1775,7 +1911,8 @@ function subscribePrivateNotifications(){
         if(!state.settings.notifPrivate || state.settings.dnd) return;
 
         const u = state.allUsers[uid]; if(!u) return;
-        showNotification(`${u.name}`, m.type === 'sticker' ? 'Te ha enviado un sticker' : (m.type === 'photo' ? 'Te ha enviado una foto' : m.text),
+        const bodyText = m.type === 'sticker' ? 'Sticker' : (m.type === 'photo' ? 'Photo' : m.text);
+        showNotification(`${u.name}`, bodyText,
           () => { state.privateOtherUid = uid; state.chatOrigin = 'screen-private'; openChat(chatId, u.name, '👤', u.color, u.status || 'En línea'); }
         );
       }
@@ -1794,27 +1931,7 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('service-worker.js').catch(err => console.warn('⚠️ SW error:', err));
   });
 }
-  
-  // ========= DETENER MÚSICA EN SEGUNDO PLANO =========
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') {
-    // La app ha pasado a segundo plano (minimizada o en otra pestaña)
-    if (bgMusic) {
-      bgMusic.pause();
-    }
-  } else if (document.visibilityState === 'visible') {
-    // La app ha vuelto a primer plano
-    if (bgMusic && state.settings.music && !state.settings.dnd && currentBGM) {
-      // Reanudamos el AudioContext por si iOS lo suspendió
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      // Le damos play de nuevo
-      bgMusic.play().catch(() => {});
-    }
-  }
-});
-  
+
 // Exponer al HTML
 window.go = go; 
 window.switchAuth = switchAuth; 
