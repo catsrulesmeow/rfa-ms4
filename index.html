@@ -304,18 +304,71 @@ body{
 .panel-content{
   display:none;padding:12px;background:var(--card);
   border-top:1.5px solid var(--border);
-  max-height:240px;overflow-y:auto;
+  max-height:260px; /* Un poquito más alto para que quepan bien */
+  flex-direction: column;
 }
-.sticker-grid{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+.panel-content.active {
+  display: flex;
 }
-.sticker-grid button{
+
+/* Barra de pestañas (Scroll horizontal) */
+.sticker-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1.5px solid var(--border);
+  flex: 0 0 auto;
+}
+.sticker-tabs::-webkit-scrollbar { display: none; }
+
+.sticker-tab {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--card2);
+  border: 1.5px solid var(--border);
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: .15s;
+}
+.sticker-tab.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 10px rgba(232,184,75,.3);
+}
+
+/* Contenedor de los grids */
+.sticker-grids {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sticker-grids::-webkit-scrollbar { width: 0; }
+
+/* Cada categoría (se oculta y se muestra) */
+.sticker-category {
+  display: none;
+  grid-template-columns: repeat(4,1fr);
+  gap: 8px;
+  animation: fade .2s ease;
+}
+.sticker-category.active {
+  display: grid;
+}
+
+.sticker-category button{
   aspect-ratio:1;border-radius:12px;border:1.5px solid var(--border);
   background:var(--card2);cursor:pointer;padding:6px;
   display:grid;place-items:center;transition:.1s;overflow:hidden;
 }
-.sticker-grid button:hover{border-color:var(--accent);background:#fff;transform:scale(1.05);}
-.sticker-grid img{max-width:100%;max-height:100%;object-fit:contain;}
+.sticker-category button:hover{border-color:var(--accent);background:#fff;transform:scale(1.05);}
+.sticker-category img{max-width:100%;max-height:100%;object-fit:contain;}
 
 /* ========= MENSAJES DE SISTEMA Y DIVISOR ========= */
 .msg-system{
@@ -632,19 +685,13 @@ body{
     
     <!-- PANEL DE STICKERS -->
     <div class="panel-content" id="panelStickers">
-      <div class="sticker-grid" id="stickerGrid">
+      <!-- Aquí se generarán las pestañas automáticamente -->
+      <div class="sticker-tabs" id="stickerTabs"></div>
+      
+      <!-- Aquí se generarán las cuadrículas automáticamente -->
+      <div class="sticker-grids" id="stickerGrids">
         <div class="empty" style="grid-column:span 4;padding:10px">Buscando stickers...</div>
       </div>
-    </div>
-
-    <div class="chat-input-bar">
-      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">
-      
-      <button class="icon-btn" id="btnPhoto" onclick="document.getElementById('photoInput').click()" style="width:40px;height:40px;font-size:19px;background:transparent;border:none;display:none">📷</button>
-      <button class="icon-btn" id="btnSticker" onclick="toggleStickerPanel()" style="width:40px;height:40px;font-size:19px;background:transparent;border:none;display:none">🎨</button>
-      
-      <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500">
-      <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
   </section>
 
@@ -1384,36 +1431,116 @@ $('chatInput').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shi
 
 function toggleStickerPanel(){
   state.stickersOpen = !state.stickersOpen;
-  $('panelStickers').style.display = state.stickersOpen ? 'block' : 'none';
-  if(state.stickersOpen) scrollBottom();
+  const panel = $('panelStickers');
+  
+  if (state.stickersOpen) {
+    panel.classList.add('active');
+    scrollBottom();
+  } else {
+    panel.classList.remove('active');
+  }
 }
-function closeStickerPanel(){ state.stickersOpen = false; $('panelStickers').style.display = 'none'; }
+function closeStickerPanel(){ 
+  state.stickersOpen = false; 
+  $('panelStickers').classList.remove('active'); 
+}
 
 async function cargarStickersAuto() {
-  const grid = $('stickerGrid'); grid.innerHTML = ''; 
-  const prefijos = ['zen', 'yoosung', 'jumin', 'jaehee', 'seven', 'v']; 
+  const tabsContainer = $('stickerTabs');
+  const gridsContainer = $('stickerGrids');
+  
+  // Nombres bonitos para las pestañas
+  const PREFIX_NAMES = {
+    'zen': 'Zen',
+    'yoosung': 'Yoosung',
+    'jumin': 'Jumin',
+    'jaehee': 'Jaehee',
+    'seven': 'Seven',
+    'v': 'V',
+    'ray': 'Ray',
+    'saeran': 'Saeran',
+    'unknown': 'Unknown'
+  };
+  
+  const prefijos = Object.keys(PREFIX_NAMES);
   const MAX_STICKERS_POR_PERSONAJE = 30;
-  let encontrados = 0, htmlGrid = '';
+  let found = {};
+  prefijos.forEach(p => found[p] = []);
+
   const promesas = [];
+  
+  // Buscamos todos los stickers en paralelo
   prefijos.forEach(prefijo => {
     for (let i = 1; i <= MAX_STICKERS_POR_PERSONAJE; i++) {
       const url = `stickers/${prefijo}-${i}.gif`;
       const p = new Promise((resolve) => {
         const img = new Image();
-        img.onload = () => resolve({ url, existe: true });
-        img.onerror = () => resolve({ url, existe: false });
+        img.onload = () => resolve({ prefijo, url, existe: true });
+        img.onerror = () => resolve({ prefijo, url, existe: false });
         img.src = url;
       });
       promesas.push(p);
     }
   });
+
   const resultados = await Promise.all(promesas);
-  resultados.forEach(res => { if (res.existe) { encontrados++; htmlGrid += `<button onclick="sendSticker('${res.url}')"><img src="${res.url}" alt="sticker"></button>`; } });
-  if (encontrados === 0) {
-    grid.innerHTML = `<div class="empty" style="grid-column:span 4;padding:10px;font-size:12px">No se encontraron stickers.<br>Asegúrate de que se llamen<br><b>zen-1.gif, zen-2.gif...</b> y estén en <b>public/stickers/</b>.</div>`;
-  } else { grid.innerHTML = htmlGrid; }
+  
+  // Agrupamos los stickers encontrados por personaje
+  resultados.forEach(res => {
+    if (res.existe) found[res.prefijo].push(res.url);
+  });
+
+  let hasStickers = false;
+  let tabsHtml = '';
+  let gridsHtml = '';
+  let firstCategory = null;
+
+  // Generamos el HTML de las pestañas y los grids
+  prefijos.forEach((prefijo) => {
+    const list = found[prefijo];
+    if (list.length > 0) {
+      hasStickers = true;
+      if (!firstCategory) firstCategory = prefijo;
+      
+      const isActive = prefijo === firstCategory ? 'active' : '';
+      const displayName = PREFIX_NAMES[prefijo] || prefijo;
+      
+      // Creamos la pestaña
+      tabsHtml += `<button class="sticker-tab ${isActive}" id="tab-${prefijo}" onclick="switchStickerCategory('${prefijo}')">${displayName}</button>`;
+      
+      // Creamos la cuadrícula
+      let gridItems = list.map(url => `<button onclick="sendSticker('${url}')"><img src="${url}" alt="sticker"></button>`).join('');
+      gridsHtml += `<div class="sticker-category ${isActive}" id="cat-${prefijo}">${gridItems}</div>`;
+    }
+  });
+
+  // Si no hay nada, mostramos error
+  if (!hasStickers) {
+    tabsContainer.innerHTML = '';
+    gridsContainer.innerHTML = `<div class="empty" style="padding:20px;font-size:12px;text-align:center;width:100%">
+      No se encontraron stickers.<br>Asegúrate de que se llamen<br><b>zen-1.gif, zen-2.gif...</b> y estén en la carpeta <b>stickers/</b>.
+    </div>`;
+    return;
+  }
+
+  // Inyectamos todo
+  tabsContainer.innerHTML = tabsHtml;
+  gridsContainer.innerHTML = gridsHtml;
 }
-cargarStickersAuto();
+
+// Función para cambiar de pestaña
+window.switchStickerCategory = (prefijo) => {
+  // Quitar "active" de todas las pestañas y grids
+  document.querySelectorAll('.sticker-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sticker-category').forEach(g => g.classList.remove('active'));
+  
+  // Poner "active" a la pestaña y grid seleccionado
+  const tab = document.getElementById(`tab-${prefijo}`);
+  const grid = document.getElementById(`cat-${prefijo}`);
+  
+  if (tab) tab.classList.add('active');
+  if (grid) grid.classList.add('active');
+};
 
 function openStatus(uid){ state.statusUser = uid; state.previousScreen = 'main'; renderStatus(uid); go('screen-status'); }
 function renderStatus(uid){
