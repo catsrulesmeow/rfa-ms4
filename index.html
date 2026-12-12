@@ -757,33 +757,6 @@ input[type=range]:focus { outline: none; }
     <div class="scroll" id="settingsScroll">
       <!-- PESTAÑA: GENERAL -->
       <div id="set-general">
-        <div class="section-label">Mi perfil</div>
-        <div class="settings-group">
-          <div class="set-row">
-            <span class="ic">👤</span>
-            <span class="tx">Nombre<small>Así te ven los demás</small></span>
-          </div>
-          <div class="set-row">
-            <input id="setName" class="edit" type="text" maxlength="20" placeholder="Tu nombre">
-          </div>
-          <div class="set-row">
-            <span class="ic">📸</span>
-            <span class="tx">Foto de perfil<small>Sube una imagen real</small></span>
-            <input type="file" id="fileAvatar" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
-            <button class="icon-btn" onclick="document.getElementById('fileAvatar').click()" style="width:auto;padding:0 14px;border-radius:20px;font-size:13px">Subir</button>
-          </div>
-          <div class="set-row">
-            <span class="ic">💭</span>
-            <span class="tx">Estado<small>¿Qué estás haciendo?</small></span>
-          </div>
-          <div class="set-row">
-            <input id="setStatus" class="edit" type="text" maxlength="60" placeholder="Escribe tu estado...">
-          </div>
-        </div>
-        <div style="padding:0 18px 8px">
-          <button class="save-btn" onclick="saveProfile()">💾 Guardar cambios</button>
-        </div>
-
         <div class="section-label">Preferencias</div>
         <div class="settings-group">
           <div class="set-row">
@@ -923,14 +896,39 @@ const WALLPAPERS = {
   dawn: 'wallpapers/madrugada.jpg'
 };
 
+// ========= SISTEMA DE AUDIO (WEB AUDIO API PARA IOS) =========
+let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 let bgMusic = new Audio();
 bgMusic.loop = true;
+bgMusic.crossOrigin = "anonymous"; 
+let bgMusicSource = null;
+let bgMusicGain = audioCtx.createGain();
+
+// Conectar el GainNode general
+bgMusicGain.connect(audioCtx.destination);
+
 let currentBGM = '';
 let userInteracted = false;
 
 document.addEventListener('click', () => {
   if (!userInteracted) {
     userInteracted = true;
+    
+    // Desbloquear el audio context en iOS
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+
+    // Crear el MediaElementSource solo una vez
+    if (!bgMusicSource) {
+      try {
+        bgMusicSource = audioCtx.createMediaElementSource(bgMusic);
+        bgMusicSource.connect(bgMusicGain);
+      } catch(e) {
+        console.warn("AudioContext falló, usando modo clásico", e);
+      }
+    }
+    
     updateMusicForCurrentScreen();
   }
 }, { once: true });
@@ -995,7 +993,9 @@ function changeBGM(url) {
 
   currentBGM = url;
   bgMusic.src = url;
-  bgMusic.volume = state.settings.musicVolume;
+  
+  // Aplicar volumen usando GainNode
+  if (bgMusicGain) bgMusicGain.gain.value = state.settings.musicVolume;
 
   bgMusic.onerror = () => {
     console.error("❌ ERROR: No se encuentra el archivo de audio en la ruta:", url);
@@ -1041,7 +1041,13 @@ function changeMusicVolume(val) {
   const v = parseFloat(val);
   state.settings.musicVolume = v;
   localStorage.setItem('aurora_music_vol', v);
-  bgMusic.volume = v;
+  
+  // Controlar volumen con Web Audio API
+  if (bgMusicGain) {
+    bgMusicGain.gain.value = v;
+  } else {
+    bgMusic.volume = v; // Fallback
+  }
 }
 
 function changeSfxVolume(val) {
@@ -1053,8 +1059,6 @@ function changeSfxVolume(val) {
 function changeLanguage(lang) {
   state.settings.language = lang;
   localStorage.setItem('aurora_lang', lang);
-  // Aquí iría la lógica para cambiar los textos de la app
-  // Ejemplo: alert('Idioma cambiado a ' + lang + '. Los textos se actualizarán pronto.');
 }
 
 // ========= NAVEGACIÓN =========
@@ -1457,14 +1461,30 @@ async function sendMessage(){
 
 function playStickerSound(stickerUrl) {
   if (!stickerUrl || !state.settings.sound || state.settings.dnd) return;
+  
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
   const soundUrl = stickerUrl.replace(/\.gif$/i, '.mp3');
-  const audio = new Audio(soundUrl); 
-  audio.volume = state.settings.sfxVolume;
-  audio.play().catch(() => { 
-    const fallback = new Audio('stickers/sound.mp3'); 
-    fallback.volume = state.settings.sfxVolume; 
-    fallback.play().catch(()=>{}); 
-  });
+  const audio = new Audio(soundUrl);
+  audio.crossOrigin = "anonymous";
+
+  try {
+    // Web Audio API para iOS
+    const source = audioCtx.createMediaElementSource(audio);
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.value = state.settings.sfxVolume;
+    source.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    audio.play().catch(()=>{});
+  } catch(e) {
+    // Fallback para navegadores que no soportan Web Audio bien
+    audio.volume = state.settings.sfxVolume;
+    audio.play().catch(() => { 
+      const fallback = new Audio('stickers/sound.mp3'); 
+      fallback.volume = state.settings.sfxVolume; 
+      fallback.play().catch(()=>{}); 
+    });
+  }
 }
 
 async function sendSticker(url){
@@ -1658,16 +1678,11 @@ function switchSettingsTab(tab) {
 
 function renderSettings(){
   if(!state.profile) return;
-  $('setName').value = state.profile.name || ''; 
-  $('setStatus').value = state.profile.status || '';
   $('setLanguage').value = state.settings.language;
-  
   $('tgNotifGroup').checked = state.settings.notifGroup;
   $('tgNotifPrivate').checked = state.settings.notifPrivate;
-  
   $('tgMusic').checked = state.settings.music; 
   $('rangeMusic').value = state.settings.musicVolume;
-  
   $('tgSound').checked = state.settings.sound; 
   $('rangeSfx').value = state.settings.sfxVolume;
 }
@@ -1699,30 +1714,21 @@ function compressImage(file, callback, maxSize = 200) {
   reader.readAsDataURL(file);
 }
 
-window.uploadAvatar = (input) => { const file = input.files[0]; if(!file) return; compressImage(file, (base64) => { state.profile.avatarUrl = base64; alert('Foto lista para guardar. Pulsa "Guardar cambios".'); }, 200); };
 window.handlePhotoUpload = (input) => { const file = input.files[0]; if(!file) return; compressImage(file, (base64) => { sendPhoto(base64); }, 800); input.value = ''; };
-
-async function saveProfile(){
-  if(!state.user) return;
-  const name = $('setName').value.trim(); const status = $('setStatus').value.trim();
-  if(!name){ alert('El nombre no puede estar vacío.'); return; }
-  const updates = { name, status: status || 'Sin estado', avatarUrl: state.profile.avatarUrl || null, lastSeen: Date.now() };
-  try {
-    await updateDoc(doc(db, 'users', state.user.uid), updates); state.profile = { ...state.profile, ...updates };
-    alert('¡Perfil actualizado! ✨'); renderMain();
-  } catch(e){ alert('No se pudo guardar.'); }
-}
 
 async function logout(){ if(!confirm('¿Cerrar sesión?')) return; cleanup(); try { await signOut(auth); } catch(e){} }
 
-let audioCtx = null;
 function beep(freq = 880){
   try {
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    
     const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
     osc.connect(gain); gain.connect(audioCtx.destination); osc.type = 'sine'; osc.frequency.value = freq;
+    
     gain.gain.setValueAtTime(state.settings.sfxVolume * 0.1, audioCtx.currentTime); 
     gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+    
     osc.start(); osc.stop(audioCtx.currentTime + 0.16);
   } catch(e){}
 }
@@ -1739,9 +1745,6 @@ async function showNotification(title, body, onClick){
   if(!state.settings.notifGroup && !state.settings.notifPrivate) return; 
   if(state.settings.dnd) return;
   if(document.visibilityState === 'visible' && state.currentChat) return;
-  
-  if (state.settings.notifGroup && state.currentChat === 'group') return;
-  // (La lógica de si es privado o grupal ya se filtra antes de llamar a esta función)
 
   try {
     const iconSvg = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="%23E8B84B"/><text x="50" y="68" font-size="56" text-anchor="middle" fill="white">✦</text></svg>';
@@ -1769,7 +1772,7 @@ function subscribePrivateNotifications(){
         if(snap.empty) return; const m = snap.docs[0].data();
         if(m.senderId === state.user.uid || m.type === 'system' || state.currentChat === chatId) return;
         if(m.createdAt < Date.now() - 15000) return;
-        if(!state.settings.notifPrivate || state.settings.dnd) return; // FILTRO PRIVADO
+        if(!state.settings.notifPrivate || state.settings.dnd) return;
 
         const u = state.allUsers[uid]; if(!u) return;
         showNotification(`${u.name}`, m.type === 'sticker' ? 'Te ha enviado un sticker' : (m.type === 'photo' ? 'Te ha enviado una foto' : m.text),
@@ -1809,11 +1812,8 @@ window.callFromChat = callFromChat;
 window.callFromStatus = callFromStatus; 
 window.chatFromStatus = chatFromStatus; 
 window.statusBack = statusBack;
-window.saveProfile = saveProfile; 
 window.logout = logout; 
 window.toggleStickerPanel = toggleStickerPanel; 
-
-// Nuevas funciones de Configuración
 window.switchSettingsTab = switchSettingsTab;
 window.toggleNotifGroup = toggleNotifGroup;
 window.toggleNotifPrivate = toggleNotifPrivate;
