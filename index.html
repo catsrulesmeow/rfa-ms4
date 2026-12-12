@@ -327,7 +327,25 @@ body{
   padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;
   font-family:'Gaegu',cursive;text-align:center;max-width:85%;
 }
-
+.msg-divider-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 16px 0;
+}
+.msg-divider {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--card);
+  padding: 6px 16px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(232,184,75,.2);
+  border: 1px solid rgba(232,184,75,.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+  
 /* ========= LIST ========= */
 .list-item{
   display:flex;align-items:center;gap:13px;padding:13px 18px;cursor:pointer;
@@ -1225,15 +1243,49 @@ function openChat(chatId, name, emoji, color, subtitle){
   $('msgList').innerHTML = '<div class="empty">Cargando mensajes...</div>';
 
   const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'desc'), limit(100));
-  state.unsubMessages = onSnapshot(q,
+   state.unsubMessages = onSnapshot(q,
     (snap) => {
-      const msgs = []; snap.forEach(d => { try { msgs.push({ id: d.id, ...d.data() }); } catch(e){} });
-      msgs.reverse(); renderMessages(msgs); setTimeout(scrollBottom, 30);
+      const msgs = [];
+      snap.forEach(d => {
+        try { msgs.push({ id: d.id, ...d.data() }); } catch(e){}
+      });
+      msgs.reverse();
+
+      // --- NUEVO: Detectar si llegó un sticker de otra persona para poner el sonido ---
+      snap.docChanges().forEach(change => {
+        if (change.type === 'added') {
+          const m = change.doc.data();
+          // Si el mensaje es de tipo sticker y NO es mío, reproduzco el sonido
+          if (m.type === 'sticker' && m.senderId !== state.user.uid) {
+            playStickerSound(m.text);
+          }
+        }
+      });
+      // -------------------------------------------------------------------------------
+
+      // AQUÍ EMPIEZA LA LÓGICA DE SCROLL Y MENSAJES NUEVOS
+      const lastRead = parseInt(localStorage.getItem('lastRead_' + chatId) || '0');
+      const box = $('msgList');
+      
+      // Comprobar si el usuario está cerca del fondo antes de renderizar
+      const isNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 200;
+
+      renderMessages(msgs, lastRead);
+
+      // Actualizamos el "último leído" a ahora mismo
+      localStorage.setItem('lastRead_' + chatId, Date.now());
+
+      // Si estaba abajo (o si es la primera vez que abre el chat), bajamos. Si no, lo dejamos quieto.
+      if (isNearBottom || lastRead === 0) {
+        setTimeout(scrollBottom, 30);
+      }
     },
-    (error) => { $('msgList').innerHTML = '<div class="empty">⚠️ Error al cargar mensajes.</div>'; }
+    (error) => {
+      $('msgList').innerHTML =
+        '<div class="empty">⚠️ Error al cargar mensajes.<br><br>' +
+        '<small style="font-size:11px;opacity:.7">' + (error.message || error) + '</small></div>';
+    }
   );
-  if($('main').classList.contains('active')) renderMain();
-  setTimeout(() => writePresence(chatId, 'join'), 100);
 }
 
 function chatBack(){
@@ -1247,34 +1299,67 @@ function chatBack(){
   go(state.chatOrigin === 'screen-private' ? 'screen-private' : 'main');
 }
 
-function renderMessages(msgs){
-  const box = $('msgList'); if(!box) return;
+function renderMessages(msgs, lastRead){
+  const box = $('msgList');
+  if(!box) return;
+
   if(!Array.isArray(msgs)) msgs = [];
-  if(msgs.length === 0){ box.innerHTML = '<div class="empty">No hay mensajes aún.<br>¡Sé el primero en escribir! ✨</div>'; return; }
+
+  if(msgs.length === 0){
+    box.innerHTML = '<div class="empty">No hay mensajes aún.<br>¡Sé el primero en escribir! ✨</div>';
+    return;
+  }
+
   const esGrupal = state.currentChat === 'group';
   let html = '', prev = null;
   const myUid = state.user?.uid;
+  let dividerMostrado = false; // Para que solo salga una vez
+
   msgs.forEach(m => {
     if(!m) return;
+
+    // Lógica del separador de mensajes nuevos
+    if (!dividerMostrado && lastRead && m.createdAt > lastRead && m.senderId !== myUid) {
+      html += `<div class="msg-divider-wrapper"><div class="msg-divider">Mensajes nuevos</div></div>`;
+      dividerMostrado = true;
+    }
+
     if(m.type === 'system'){
       if(!esGrupal) { prev = null; return; }
       if(m.senderId === myUid) { prev = null; return; }
       const texto = m.action === 'join' ? 'ha entrado al chat.' : 'ha salido del chat.';
       html += `<div class="msg-system"><span>${esc(m.senderName || 'Alguien')} ${texto}</span></div>`;
-      prev = null; return;
+      prev = null;
+      return;
     }
+
     const mine = m.senderId === myUid;
     const showHead = !mine && prev !== m.senderId;
     const gap = prev !== null && prev !== m.senderId ? ' gap' : '';
+
     let content = '';
-    if(m.type === 'sticker') { content = `<div class="bubble sticker-bubble"><img class="sticker-img" src="${m.text}" alt="sticker"></div>`; }
-    else if (m.type === 'photo') { content = `<div class="bubble sticker-bubble"><img class="photo-img" src="${m.text}" alt="foto"></div>`; }
-    else { content = `<div class="bubble ${mine ? 'mine' : ''}">${esc(m.text || '')}</div>`; }
+    if(m.type === 'sticker') {
+      content = `<div class="bubble sticker-bubble"><img class="sticker-img" src="${m.text}" alt="sticker"></div>`;
+    } else if (m.type === 'photo') {
+      content = `<div class="bubble sticker-bubble"><img class="photo-img" src="${m.text}" alt="foto"></div>`;
+    } else {
+      content = `<div class="bubble ${mine ? 'mine' : ''}">${esc(m.text || '')}</div>`;
+    }
+
     if(mine){
-      html += `<div class="msg-row mine${gap}"><div class="msg-col">${content}<div class="msg-time">${fmtTime(m.createdAt)}</div></div></div>`;
+      html += `<div class="msg-row mine${gap}">
+        <div class="msg-col">
+          ${content}
+          <div class="msg-time">${fmtTime(m.createdAt)}</div>
+        </div>
+      </div>`;
     } else {
       html += `<div class="msg-row${gap}">
-        ${showHead ? `<div class="avatar sm"><img src="${m.senderAvatarUrl || DEFAULT_AVATAR}"></div>` : '<div class="avatar sm ghost"></div>'}
+        ${showHead
+          ? `<div class="avatar sm">
+               <img src="${m.senderAvatarUrl || DEFAULT_AVATAR}">
+             </div>`
+          : '<div class="avatar sm ghost"></div>'}
         <div class="msg-col">
           ${showHead ? `<div class="msg-name" style="color:${m.senderColor || '#666'}">${esc(m.senderName || 'Alguien')}</div>` : ''}
           ${content}
@@ -1284,7 +1369,9 @@ function renderMessages(msgs){
     }
     prev = m.senderId;
   });
+
   box.innerHTML = html;
+}
 }
 
 function scrollBottom(){ const box = $('msgList'); box.scrollTop = box.scrollHeight; }
