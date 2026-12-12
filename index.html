@@ -224,20 +224,17 @@ body{
   margin-top: 2px;
 }
 
-/* Estilos exclusivos para cuando es el chat grupal */
 .chat-head.group-mode { justify-content: center; }
 .chat-head.group-mode .info { align-items: center; text-align: center; }
 .chat-head.group-mode .nm { display: none; }
 .chat-head.group-mode .st { font-size: 14px; color: var(--text); margin-top: 0; }
 
-/* Fondo del chat */
 #screen-chat {
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
   transition: background-image 0.5s ease-in-out;
 }
-
 #screen-chat .topbar, 
 #screen-chat #msgList,
 #screen-chat .chat-input-bar,
@@ -310,7 +307,6 @@ body{
 .panel-content.active {
   display: flex;
 }
-
 .sticker-tabs {
   display: flex;
   overflow-x: auto;
@@ -321,7 +317,6 @@ body{
   flex: 0 0 auto;
 }
 .sticker-tabs::-webkit-scrollbar { display: none; }
-
 .sticker-tab {
   padding: 6px 14px;
   border-radius: 20px;
@@ -341,14 +336,12 @@ body{
   border-color: transparent;
   box-shadow: 0 4px 10px rgba(232,184,75,.3);
 }
-
 .sticker-grids {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
 }
 .sticker-grids::-webkit-scrollbar { width: 0; }
-
 .sticker-category {
   display: none;
   grid-template-columns: repeat(4,1fr);
@@ -358,7 +351,6 @@ body{
 .sticker-category.active {
   display: grid;
 }
-
 .sticker-category button{
   aspect-ratio:1;border-radius:12px;border:1.5px solid var(--border);
   background:var(--card2);cursor:pointer;padding:6px;
@@ -377,7 +369,6 @@ body{
   padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;
   font-family:'Gaegu',cursive;text-align:center;max-width:85%;
 }
-
 .msg-divider-wrapper {
   display: flex;
   justify-content: center;
@@ -481,12 +472,13 @@ body{
   display:block;font-weight:600;font-size:11.5px;
   color:var(--muted);margin-top:2px;
 }
-.set-row input.edit{
+.set-row input.edit, select.edit{
   flex:1;background:var(--card2);border:1.5px solid var(--border);
   border-radius:10px;padding:10px 12px;color:var(--text);
   font-family:inherit;font-size:14px;outline:none;transition:.15s;
+  -webkit-appearance: none; -moz-appearance: none; appearance: none;
 }
-.set-row input.edit:focus{border-color:var(--accent);background:#fff;}
+.set-row input.edit:focus, select.edit:focus{border-color:var(--accent);background:#fff;}
 .switch{position:relative;display:inline-block;width:46px;height:26px;flex:0 0 auto;}
 .switch input{opacity:0;width:0;height:0;}
 .slider{
@@ -518,6 +510,20 @@ body{
   padding:10px 0 30px;font-weight:700;
   font-family:'Gaegu',cursive;font-size:14px;
 }
+/* Range Slider Styling */
+input[type=range] {
+  -webkit-appearance: none; width: 100%; background: transparent;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; margin-top: -8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+input[type=range]::-webkit-slider-runnable-track {
+  width: 100%; height: 6px; cursor: pointer; background: var(--border);
+  border-radius: 10px;
+}
+input[type=range]:focus { outline: none; }
 
 /* ========= CALL OVERLAY ========= */
 .call-overlay{
@@ -682,10 +688,7 @@ body{
     
     <!-- PANEL DE STICKERS -->
     <div class="panel-content" id="panelStickers">
-      <!-- Aquí se generarán las pestañas automáticamente -->
       <div class="sticker-tabs" id="stickerTabs"></div>
-      
-      <!-- Aquí se generarán las cuadrículas automáticamente -->
       <div class="sticker-grids" id="stickerGrids">
         <div class="empty" style="grid-column:span 4;padding:10px">Buscando stickers...</div>
       </div>
@@ -744,77 +747,109 @@ body{
       <div class="title">Configuración</div>
       <div class="spacer"></div>
     </header>
-    <div class="scroll">
-      <div class="section-label">Mi perfil</div>
-      <div class="settings-group">
-        <div class="set-row">
-          <span class="ic">👤</span>
-          <span class="tx">Nombre<small>Así te ven los demás</small></span>
+    
+    <!-- Pestañas de Ajustes -->
+    <div class="tabs" style="margin-bottom: 0;">
+      <button class="tab active" id="tabSetGeneral" onclick="switchSettingsTab('general')">General</button>
+      <button class="tab" id="tabSetAudio" onclick="switchSettingsTab('audio')">Audio</button>
+    </div>
+
+    <div class="scroll" id="settingsScroll">
+      <!-- PESTAÑA: GENERAL -->
+      <div id="set-general">
+        <div class="section-label">Mi perfil</div>
+        <div class="settings-group">
+          <div class="set-row">
+            <span class="ic">👤</span>
+            <span class="tx">Nombre<small>Así te ven los demás</small></span>
+          </div>
+          <div class="set-row">
+            <input id="setName" class="edit" type="text" maxlength="20" placeholder="Tu nombre">
+          </div>
+          <div class="set-row">
+            <span class="ic">📸</span>
+            <span class="tx">Foto de perfil<small>Sube una imagen real</small></span>
+            <input type="file" id="fileAvatar" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+            <button class="icon-btn" onclick="document.getElementById('fileAvatar').click()" style="width:auto;padding:0 14px;border-radius:20px;font-size:13px">Subir</button>
+          </div>
+          <div class="set-row">
+            <span class="ic">💭</span>
+            <span class="tx">Estado<small>¿Qué estás haciendo?</small></span>
+          </div>
+          <div class="set-row">
+            <input id="setStatus" class="edit" type="text" maxlength="60" placeholder="Escribe tu estado...">
+          </div>
         </div>
-        <div class="set-row">
-          <input id="setName" class="edit" type="text" maxlength="20" placeholder="Tu nombre">
-        </div>
-        
-        <div class="set-row">
-          <span class="ic">📸</span>
-          <span class="tx">Foto de perfil<small>Sube una imagen real</small></span>
-          <input type="file" id="fileAvatar" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
-          <button class="icon-btn" onclick="document.getElementById('fileAvatar').click()" style="width:auto;padding:0 14px;border-radius:20px;font-size:13px">Subir</button>
+        <div style="padding:0 18px 8px">
+          <button class="save-btn" onclick="saveProfile()">💾 Guardar cambios</button>
         </div>
 
-        <div class="set-row">
-          <span class="ic">💭</span>
-          <span class="tx">Estado<small>¿Qué estás haciendo?</small></span>
+        <div class="section-label">Preferencias</div>
+        <div class="settings-group">
+          <div class="set-row">
+            <span class="ic">🌐</span>
+            <span class="tx">Idioma de la app</span>
+            <select id="setLanguage" class="edit" style="flex:0 0 120px;" onchange="changeLanguage(this.value)">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="set-row">
+            <span class="ic">💬</span>
+            <span class="tx">Notis Chat Grupal<small>Avisos de mensajes en el grupo</small></span>
+            <label class="switch">
+              <input type="checkbox" id="tgNotifGroup" onchange="toggleNotifGroup(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="set-row">
+            <span class="ic">✉️</span>
+            <span class="tx">Notis Chat Privado<small>Avisos de mensajes privados</small></span>
+            <label class="switch">
+              <input type="checkbox" id="tgNotifPrivate" onchange="toggleNotifPrivate(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
-        <div class="set-row">
-          <input id="setStatus" class="edit" type="text" maxlength="60" placeholder="Escribe tu estado...">
-        </div>
-      </div>
-      <div style="padding:0 18px 8px">
-        <button class="save-btn" onclick="saveProfile()">💾 Guardar cambios</button>
-      </div>
 
-      <div class="section-label">Ajustes generales</div>
-      <div class="settings-group">
-        <div class="set-row">
-          <span class="ic">🎵</span>
-          <span class="tx">Música de fondo<small>Ambiente en los menús y chats</small></span>
-          <label class="switch">
-            <input type="checkbox" id="tgMusic" checked onchange="toggleMusic(this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="set-row">
-          <span class="ic">🔔</span>
-          <span class="tx">Notificaciones<small>Avisos de mensajes nuevos</small></span>
-          <label class="switch">
-            <input type="checkbox" id="tgNotif" onchange="toggleNotifications(this.checked)">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="set-row">
-          <span class="ic">🔊</span>
-          <span class="tx">Efectos de sonido<small>Sonidos de stickers y envíos</small></span>
-          <label class="switch">
-            <input type="checkbox" id="tgSound" checked onchange="state.settings.sound=this.checked">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="set-row">
-          <span class="ic">🌙</span>
-          <span class="tx">No molestar<small>Silencia todo (notis y música)</small></span>
-          <label class="switch">
-            <input type="checkbox" id="tgDnd" onchange="toggleDnd(this.checked)">
-            <span class="slider"></span>
-          </label>
+        <div class="section-label">Cuenta</div>
+        <div class="settings-group" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+          <button class="danger-btn" onclick="logout()">🚪 Cerrar sesión</button>
         </div>
       </div>
 
-      <div class="section-label">Cuenta</div>
-      <div class="settings-group" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
-        <button class="danger-btn" onclick="logout()">🚪 Cerrar sesión</button>
+      <!-- PESTAÑA: AUDIO -->
+      <div id="set-audio" style="display:none;">
+        <div class="section-label">Música de Fondo</div>
+        <div class="settings-group" style="padding:15px 16px;">
+          <div class="set-row" style="padding:0 0 10px 0; border:none;">
+            <span class="ic">🎵</span>
+            <span class="tx">Activar música<small>Sonido de ambiente en los menús</small></span>
+            <label class="switch">
+              <input type="checkbox" id="tgMusic" checked onchange="toggleMusic(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div style="font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:700;">Intensidad</div>
+          <input type="range" id="rangeMusic" min="0" max="1" step="0.05" value="0.35" oninput="changeMusicVolume(this.value)">
+        </div>
+
+        <div class="section-label">Efectos de Sonido</div>
+        <div class="settings-group" style="padding:15px 16px;">
+          <div class="set-row" style="padding:0 0 10px 0; border:none;">
+            <span class="ic">🔊</span>
+            <span class="tx">Activar efectos<small>Sonidos de stickers y botones</small></span>
+            <label class="switch">
+              <input type="checkbox" id="tgSound" checked onchange="toggleSfx(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div style="font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:700;">Intensidad</div>
+          <input type="range" id="rangeSfx" min="0" max="1" step="0.05" value="0.5" oninput="changeSfxVolume(this.value)">
+        </div>
       </div>
-      <div class="version">Aurora Messenger · v1.4 · hecho con cariño ✨</div>
+      
+      <div class="version">Aurora Messenger · v1.5 · hecho con cariño ✨</div>
     </div>
   </section>
 
@@ -906,10 +941,14 @@ const state = {
   statusUser:null, previousScreen:'main', callTab:'history',
   calls:[], unread:{}, 
   settings: {
-    notif: localStorage.getItem('aurora_notif') === 'true',
+    notifGroup: localStorage.getItem('aurora_notif_group') !== 'false',
+    notifPrivate: localStorage.getItem('aurora_notif_private') !== 'false',
     music: localStorage.getItem('aurora_music') !== 'false',
-    sound: true,
-    dnd: false
+    sound: localStorage.getItem('aurora_sound') !== 'false',
+    musicVolume: parseFloat(localStorage.getItem('aurora_music_vol') || '0.35'),
+    sfxVolume: parseFloat(localStorage.getItem('aurora_sfx_vol') || '0.5'),
+    dnd: false,
+    language: localStorage.getItem('aurora_lang') || 'es'
   },
   unsubMessages:null, unsubUsers:null, unsubGroup:null, unsubCalls:null, unsubPresence:null,
   notifUnsubs:[], heartbeat:null,
@@ -956,7 +995,7 @@ function changeBGM(url) {
 
   currentBGM = url;
   bgMusic.src = url;
-  bgMusic.volume = 0.35;
+  bgMusic.volume = state.settings.musicVolume;
 
   bgMusic.onerror = () => {
     console.error("❌ ERROR: No se encuentra el archivo de audio en la ruta:", url);
@@ -965,7 +1004,7 @@ function changeBGM(url) {
   if (userInteracted) {
     bgMusic.play().catch(e => {
       if (e.name !== 'NotAllowedError') {
-         console.warn("Error al reproducir el audio. ¿El archivo existe y es un MP3 válido?");
+         console.warn("Error al reproducir el audio.");
       }
     });
   }
@@ -993,10 +1032,29 @@ function toggleMusic(enabled) {
   else updateMusicForCurrentScreen();
 }
 
-function toggleDnd(enabled) {
-  state.settings.dnd = enabled;
-  if (enabled) changeBGM(null);
-  else updateMusicForCurrentScreen();
+function toggleSfx(enabled) {
+  state.settings.sound = enabled;
+  localStorage.setItem('aurora_sound', enabled);
+}
+
+function changeMusicVolume(val) {
+  const v = parseFloat(val);
+  state.settings.musicVolume = v;
+  localStorage.setItem('aurora_music_vol', v);
+  bgMusic.volume = v;
+}
+
+function changeSfxVolume(val) {
+  const v = parseFloat(val);
+  state.settings.sfxVolume = v;
+  localStorage.setItem('aurora_sfx_vol', v);
+}
+
+function changeLanguage(lang) {
+  state.settings.language = lang;
+  localStorage.setItem('aurora_lang', lang);
+  // Aquí iría la lógica para cambiar los textos de la app
+  // Ejemplo: alert('Idioma cambiado a ' + lang + '. Los textos se actualizarán pronto.');
 }
 
 // ========= NAVEGACIÓN =========
@@ -1187,7 +1245,7 @@ function subscribeGroup(){
         const lastChange = changes[changes.length - 1];
         if(lastChange){
           const m = lastChange.doc.data();
-          if(m.senderId !== state.user.uid && m.type !== 'system' && state.currentChat !== 'group'){
+          if(m.senderId !== state.user.uid && m.type !== 'system' && state.currentChat !== 'group' && state.settings.notifGroup){
             const bodyText = m.type === 'sticker' ? 'Te ha enviado un sticker' : (m.type === 'photo' ? 'Te ha enviado una foto' : m.text);
             showNotification(`${m.senderName}`, bodyText, () => openGroupChat());
           }
@@ -1400,8 +1458,13 @@ async function sendMessage(){
 function playStickerSound(stickerUrl) {
   if (!stickerUrl || !state.settings.sound || state.settings.dnd) return;
   const soundUrl = stickerUrl.replace(/\.gif$/i, '.mp3');
-  const audio = new Audio(soundUrl); audio.volume = 0.5;
-  audio.play().catch(() => { const fallback = new Audio('stickers/sound.mp3'); fallback.volume = 0.5; fallback.play().catch(()=>{}); });
+  const audio = new Audio(soundUrl); 
+  audio.volume = state.settings.sfxVolume;
+  audio.play().catch(() => { 
+    const fallback = new Audio('stickers/sound.mp3'); 
+    fallback.volume = state.settings.sfxVolume; 
+    fallback.play().catch(()=>{}); 
+  });
 }
 
 async function sendSticker(url){
@@ -1441,45 +1504,21 @@ $('chatInput').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shi
 function toggleStickerPanel(){
   state.stickersOpen = !state.stickersOpen;
   const panel = $('panelStickers');
-  
-  if (state.stickersOpen) {
-    panel.classList.add('active');
-    scrollBottom();
-  } else {
-    panel.classList.remove('active');
-  }
+  if (state.stickersOpen) { panel.classList.add('active'); scrollBottom(); } 
+  else { panel.classList.remove('active'); }
 }
-
-function closeStickerPanel(){ 
-  state.stickersOpen = false; 
-  $('panelStickers').classList.remove('active'); 
-}
+function closeStickerPanel(){ state.stickersOpen = false; $('panelStickers').classList.remove('active'); }
 
 async function cargarStickersAuto() {
   const tabsContainer = $('stickerTabs');
   const gridsContainer = $('stickerGrids');
-  
-  const PREFIX_NAMES = {
-    'zen': 'Zen',
-    'yoosung': 'Yoosung',
-    'jumin': 'Jumin',
-    'jaehee': 'Jaehee',
-    'seven': 'Seven',
-    'v': 'V',
-    'ray': 'Ray',
-    'saeran': 'Saeran',
-    'unknown': 'Unknown'
-  };
-  
+  const PREFIX_NAMES = {'zen': 'Zen','yoosung': 'Yoosung','jumin': 'Jumin','jaehee': 'Jaehee','seven': 'Seven','v': 'V', 'ray': 'Ray', 'saeran': 'Saeran', 'unknown': 'Unknown'};
   const prefijos = Object.keys(PREFIX_NAMES);
-  const MAX_STICKERS_POR_PERSONAJE = 30;
-  let found = {};
-  prefijos.forEach(p => found[p] = []);
-
+  const MAX = 30;
+  let found = {}; prefijos.forEach(p => found[p] = []);
   const promesas = [];
-  
   prefijos.forEach(prefijo => {
-    for (let i = 1; i <= MAX_STICKERS_POR_PERSONAJE; i++) {
+    for (let i = 1; i <= MAX; i++) {
       const url = `stickers/${prefijo}-${i}.gif`;
       const p = new Promise((resolve) => {
         const img = new Image();
@@ -1490,42 +1529,26 @@ async function cargarStickersAuto() {
       promesas.push(p);
     }
   });
-
   const resultados = await Promise.all(promesas);
-  
-  resultados.forEach(res => {
-    if (res.existe) found[res.prefijo].push(res.url);
-  });
-
-  let hasStickers = false;
-  let tabsHtml = '';
-  let gridsHtml = '';
-  let firstCategory = null;
-
+  resultados.forEach(res => { if (res.existe) found[res.prefijo].push(res.url); });
+  let hasStickers = false, tabsHtml = '', gridsHtml = '', firstCategory = null;
   prefijos.forEach((prefijo) => {
     const list = found[prefijo];
     if (list.length > 0) {
       hasStickers = true;
       if (!firstCategory) firstCategory = prefijo;
-      
       const isActive = prefijo === firstCategory ? 'active' : '';
       const displayName = PREFIX_NAMES[prefijo] || prefijo;
-      
       tabsHtml += `<button class="sticker-tab ${isActive}" id="tab-${prefijo}" onclick="switchStickerCategory('${prefijo}')">${displayName}</button>`;
-      
       let gridItems = list.map(url => `<button onclick="sendSticker('${url}')"><img src="${url}" alt="sticker"></button>`).join('');
       gridsHtml += `<div class="sticker-category ${isActive}" id="cat-${prefijo}">${gridItems}</div>`;
     }
   });
-
   if (!hasStickers) {
     tabsContainer.innerHTML = '';
-    gridsContainer.innerHTML = `<div class="empty" style="padding:20px;font-size:12px;text-align:center;width:100%">
-      No se encontraron stickers.<br>Asegúrate de que se llamen<br><b>zen-1.gif, zen-2.gif...</b> y estén en la carpeta <b>stickers/</b>.
-    </div>`;
+    gridsContainer.innerHTML = `<div class="empty" style="padding:20px;font-size:12px;text-align:center;width:100%">No se encontraron stickers.<br>Asegúrate de que se llamen<br><b>zen-1.gif, zen-2.gif...</b> y estén en <b>stickers/</b>.</div>`;
     return;
   }
-
   tabsContainer.innerHTML = tabsHtml;
   gridsContainer.innerHTML = gridsHtml;
 }
@@ -1533,14 +1556,11 @@ async function cargarStickersAuto() {
 window.switchStickerCategory = (prefijo) => {
   document.querySelectorAll('.sticker-tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.sticker-category').forEach(g => g.classList.remove('active'));
-  
   const tab = document.getElementById(`tab-${prefijo}`);
   const grid = document.getElementById(`cat-${prefijo}`);
-  
   if (tab) tab.classList.add('active');
   if (grid) grid.classList.add('active');
 };
-
 cargarStickersAuto();
 
 function openStatus(uid){ state.statusUser = uid; state.previousScreen = 'main'; renderStatus(uid); go('screen-status'); }
@@ -1628,11 +1648,38 @@ function callFromChat(){
   else if(state.privateOtherUid){ startCall(state.privateOtherUid); }
 }
 
+// ========= SETTINGS =========
+function switchSettingsTab(tab) {
+  $('tabSetGeneral').classList.toggle('active', tab === 'general');
+  $('tabSetAudio').classList.toggle('active', tab === 'audio');
+  $('set-general').style.display = tab === 'general' ? 'block' : 'none';
+  $('set-audio').style.display = tab === 'audio' ? 'block' : 'none';
+}
+
 function renderSettings(){
   if(!state.profile) return;
-  $('setName').value = state.profile.name || ''; $('setStatus').value = state.profile.status || '';
-  $('tgMusic').checked = state.settings.music; $('tgNotif').checked = state.settings.notif;
-  $('tgSound').checked = state.settings.sound; $('tgDnd').checked = state.settings.dnd;
+  $('setName').value = state.profile.name || ''; 
+  $('setStatus').value = state.profile.status || '';
+  $('setLanguage').value = state.settings.language;
+  
+  $('tgNotifGroup').checked = state.settings.notifGroup;
+  $('tgNotifPrivate').checked = state.settings.notifPrivate;
+  
+  $('tgMusic').checked = state.settings.music; 
+  $('rangeMusic').value = state.settings.musicVolume;
+  
+  $('tgSound').checked = state.settings.sound; 
+  $('rangeSfx').value = state.settings.sfxVolume;
+}
+
+function toggleNotifGroup(enabled) {
+  state.settings.notifGroup = enabled;
+  localStorage.setItem('aurora_notif_group', enabled);
+}
+
+function toggleNotifPrivate(enabled) {
+  state.settings.notifPrivate = enabled;
+  localStorage.setItem('aurora_notif_private', enabled);
 }
 
 function compressImage(file, callback, maxSize = 200) {
@@ -1674,7 +1721,8 @@ function beep(freq = 880){
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
     osc.connect(gain); gain.connect(audioCtx.destination); osc.type = 'sine'; osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.06, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+    gain.gain.setValueAtTime(state.settings.sfxVolume * 0.1, audioCtx.currentTime); 
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
     osc.start(); osc.stop(audioCtx.currentTime + 0.16);
   } catch(e){}
 }
@@ -1688,8 +1736,13 @@ async function requestNotifPermission(){
 
 async function showNotification(title, body, onClick){
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
-  if(!state.settings.notif || state.settings.dnd) return;
+  if(!state.settings.notifGroup && !state.settings.notifPrivate) return; 
+  if(state.settings.dnd) return;
   if(document.visibilityState === 'visible' && state.currentChat) return;
+  
+  if (state.settings.notifGroup && state.currentChat === 'group') return;
+  // (La lógica de si es privado o grupal ya se filtra antes de llamar a esta función)
+
   try {
     const iconSvg = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="%23E8B84B"/><text x="50" y="68" font-size="56" text-anchor="middle" fill="white">✦</text></svg>';
     const swReg = await navigator.serviceWorker.getRegistration();
@@ -1705,15 +1758,6 @@ async function showNotification(title, body, onClick){
   } catch(e){}
 }
 
-async function toggleNotifications(enabled){
-  state.settings.notif = enabled; localStorage.setItem('aurora_notif', enabled);
-  if(enabled){
-    const ok = await requestNotifPermission();
-    if(!ok){ $('tgNotif').checked = false; state.settings.notif = false; localStorage.setItem('aurora_notif', 'false'); alert('Debes permitir las notificaciones.'); }
-    else { showNotification('✨ Aurora', '¡Notificaciones activadas!'); }
-  }
-}
-
 function subscribePrivateNotifications(){
   if(state.notifUnsubs) state.notifUnsubs.forEach(u => u());
   state.notifUnsubs = []; if(!state.user) return;
@@ -1725,6 +1769,8 @@ function subscribePrivateNotifications(){
         if(snap.empty) return; const m = snap.docs[0].data();
         if(m.senderId === state.user.uid || m.type === 'system' || state.currentChat === chatId) return;
         if(m.createdAt < Date.now() - 15000) return;
+        if(!state.settings.notifPrivate || state.settings.dnd) return; // FILTRO PRIVADO
+
         const u = state.allUsers[uid]; if(!u) return;
         showNotification(`${u.name}`, m.type === 'sticker' ? 'Te ha enviado un sticker' : (m.type === 'photo' ? 'Te ha enviado una foto' : m.text),
           () => { state.privateOtherUid = uid; state.chatOrigin = 'screen-private'; openChat(chatId, u.name, '👤', u.color, u.status || 'En línea'); }
@@ -1746,13 +1792,36 @@ if('serviceWorker' in navigator){
   });
 }
 
-window.go = go; window.switchAuth = switchAuth; window.doAuth = doAuth; window.openGroupChat = openGroupChat;
-window.openPrivateChat = openPrivateChat; window.openStatus = openStatus; window.chatBack = chatBack;
-window.sendMessage = sendMessage; window.sendSticker = sendSticker; window.setCallTab = setCallTab;
-window.startCall = startCall; window.endCall = endCall; window.callFromChat = callFromChat;
-window.callFromStatus = callFromStatus; window.chatFromStatus = chatFromStatus; window.statusBack = statusBack;
-window.saveProfile = saveProfile; window.logout = logout; window.toggleNotifications = toggleNotifications;
-window.toggleStickerPanel = toggleStickerPanel; window.toggleMusic = toggleMusic; window.toggleDnd = toggleDnd;
+// Exponer al HTML
+window.go = go; 
+window.switchAuth = switchAuth; 
+window.doAuth = doAuth; 
+window.openGroupChat = openGroupChat;
+window.openPrivateChat = openPrivateChat; 
+window.openStatus = openStatus; 
+window.chatBack = chatBack;
+window.sendMessage = sendMessage; 
+window.sendSticker = sendSticker; 
+window.setCallTab = setCallTab;
+window.startCall = startCall; 
+window.endCall = endCall; 
+window.callFromChat = callFromChat;
+window.callFromStatus = callFromStatus; 
+window.chatFromStatus = chatFromStatus; 
+window.statusBack = statusBack;
+window.saveProfile = saveProfile; 
+window.logout = logout; 
+window.toggleStickerPanel = toggleStickerPanel; 
+
+// Nuevas funciones de Configuración
+window.switchSettingsTab = switchSettingsTab;
+window.toggleNotifGroup = toggleNotifGroup;
+window.toggleNotifPrivate = toggleNotifPrivate;
+window.toggleMusic = toggleMusic;
+window.toggleSfx = toggleSfx;
+window.changeMusicVolume = changeMusicVolume;
+window.changeSfxVolume = changeSfxVolume;
+window.changeLanguage = changeLanguage;
 </script>
 </body>
 </html>
