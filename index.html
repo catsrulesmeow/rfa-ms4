@@ -2,7 +2,6 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#FFFBF5">
 <title>Aurora Messenger</title>
@@ -238,6 +237,7 @@ body{
   background-attachment: fixed;
   transition: background-image 0.5s ease-in-out;
 }
+
 #screen-chat .topbar, 
 #screen-chat #msgList,
 #screen-chat .chat-input-bar,
@@ -317,7 +317,7 @@ body{
 .sticker-grid button:hover{border-color:var(--accent);background:#fff;transform:scale(1.05);}
 .sticker-grid img{max-width:100%;max-height:100%;object-fit:contain;}
 
-/* ========= MENSAJES DE SISTEMA ========= */
+/* ========= MENSAJES DE SISTEMA Y DIVISOR ========= */
 .msg-system{
   display:flex;justify-content:center;width:100%;margin:14px 0;animation:fade .3s ease;
 }
@@ -327,6 +327,7 @@ body{
   padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;
   font-family:'Gaegu',cursive;text-align:center;max-width:85%;
 }
+
 .msg-divider-wrapper {
   display: flex;
   justify-content: center;
@@ -345,7 +346,7 @@ body{
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-  
+
 /* ========= LIST ========= */
 .list-item{
   display:flex;align-items:center;gap:13px;padding:13px 18px;cursor:pointer;
@@ -506,15 +507,6 @@ body{
   font-family:'Gaegu',cursive;font-weight:700;
 }
 </style>
-<script>
-  (function(){
-    if (sessionStorage.redirect) {
-      const redirect = sessionStorage.redirect;
-      delete sessionStorage.redirect;
-      history.replaceState(null, null, redirect);
-    }
-  })();
-</script>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -825,14 +817,14 @@ const fmtAgo = ts => {
 
 const COLORS = ['#FF8BA7','#7EC4CF','#F5B971','#B39DDB','#9CD8B0','#FFB3C1','#FFD97D','#A0C4FF'];
 const pickColor = () => COLORS[Math.floor(Math.random()*COLORS.length)];
-const DEFAULT_AVATAR = 'default-avatar.png'; // 👈 Pon tu imagen aquí
+const DEFAULT_AVATAR = 'default-avatar.png';
 
 // ========= CONFIGURACIÓN DE MÚSICA Y FONDOS =========
 const AUDIO = {
-  menu: 'audio/audio-menu.mp3',
-  morning: 'audio/audio-chat-manana.mp3',
-  afternoon: 'audio/audio-chat-tarde.mp3',
-  night: 'audio/audio-chat-noche.mp3'
+  menu: 'audio/menu.mp3',
+  morning: 'audio/chat-manana.mp3',
+  afternoon: 'audio/chat-tarde.mp3',
+  night: 'audio/chat-noche.mp3'
 };
 const WALLPAPERS = {
   morning: 'wallpapers/manana.jpg',
@@ -842,7 +834,6 @@ const WALLPAPERS = {
   dawn: 'wallpapers/madrugada.jpg'
 };
 
-// Variable global para el audio
 let bgMusic = new Audio();
 bgMusic.loop = true;
 let currentBGM = '';
@@ -873,22 +864,20 @@ const state = {
 let booted = false, bootTarget = null, registering = false, appStarted = false;
 
 // ========= CONTROL DE AUDIO Y FONDOS =========
-// 1. Lógica de música (3 franjas)
 function getTimeOfDayForMusic() {
   const hour = new Date().getHours();
-  if (hour >= 6 && hour < 12) return 'morning';    // 6am a 11:59am
-  if (hour >= 12 && hour < 20) return 'afternoon'; // 12pm a 7:59pm
-  return 'night';                                  // 8pm a 5:59am
+  if (hour >= 6 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 20) return 'afternoon';
+  return 'night';
 }
 
-// 2. Lógica de fondos (5 franjas exactas como pediste)
 function getTimeOfDayForWallpaper() {
   const hour = new Date().getHours();
-  if (hour >= 6 && hour < 11) return 'morning';    // 6am a 10:59am
-  if (hour >= 11 && hour < 18) return 'midday';    // 11am a 5:59pm
-  if (hour >= 18 && hour < 21) return 'afternoon'; // 6pm a 8:59pm
-  if (hour >= 21) return 'night';                  // 9pm a 11:59pm
-  return 'dawn';                                   // 12am a 5:59am
+  if (hour >= 6 && hour < 11) return 'morning';
+  if (hour >= 11 && hour < 18) return 'midday';
+  if (hour >= 18 && hour < 21) return 'afternoon';
+  if (hour >= 21) return 'night';
+  return 'dawn';
 }
 
 function changeBGM(url) {
@@ -1210,21 +1199,17 @@ function openChat(chatId, name, emoji, color, subtitle){
   $('btnPhoto').style.display = isGroup ? 'grid' : 'none';
   if (!isGroup) closeStickerPanel();
 
-  // Lógica de diseño y FONDO del chat
   if (isGroup) {
     chatHead.classList.add('group-mode');
     $('chatAvatar').style.display = 'none';
     $('chatStatus').textContent = 'Cargando...';
     
-    // Aplicar fondo según la nueva lógica de 5 franjas
     const wpTime = getTimeOfDayForWallpaper();
     screenChat.style.backgroundImage = `url('${WALLPAPERS[wpTime]}')`;
-    screenChat.classList.add('group-bg');
     
     startHeartbeat();
   } else {
     chatHead.classList.remove('group-mode');
-    screenChat.classList.remove('group-bg');
     screenChat.style.backgroundImage = 'none';
     $('chatAvatar').style.display = 'grid';
     
@@ -1243,7 +1228,8 @@ function openChat(chatId, name, emoji, color, subtitle){
   $('msgList').innerHTML = '<div class="empty">Cargando mensajes...</div>';
 
   const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'desc'), limit(100));
-   state.unsubMessages = onSnapshot(q,
+  
+  state.unsubMessages = onSnapshot(q,
     (snap) => {
       const msgs = [];
       snap.forEach(d => {
@@ -1251,41 +1237,36 @@ function openChat(chatId, name, emoji, color, subtitle){
       });
       msgs.reverse();
 
-      // --- NUEVO: Detectar si llegó un sticker de otra persona para poner el sonido ---
+      // Sonido de stickers recibidos
       snap.docChanges().forEach(change => {
         if (change.type === 'added') {
           const m = change.doc.data();
-          // Si el mensaje es de tipo sticker y NO es mío, reproduzco el sonido
-          if (m.type === 'sticker' && m.senderId !== state.user.uid) {
+          if (m.type === 'sticker' && m.senderId !== state.user.uid && (Date.now() - m.createdAt < 5000)) {
             playStickerSound(m.text);
           }
         }
       });
-      // -------------------------------------------------------------------------------
 
-      // AQUÍ EMPIEZA LA LÓGICA DE SCROLL Y MENSAJES NUEVOS
+      // Lógica de scroll y mensajes nuevos
       const lastRead = parseInt(localStorage.getItem('lastRead_' + chatId) || '0');
       const box = $('msgList');
-      
-      // Comprobar si el usuario está cerca del fondo antes de renderizar
       const isNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 200;
 
       renderMessages(msgs, lastRead);
 
-      // Actualizamos el "último leído" a ahora mismo
       localStorage.setItem('lastRead_' + chatId, Date.now());
 
-      // Si estaba abajo (o si es la primera vez que abre el chat), bajamos. Si no, lo dejamos quieto.
       if (isNearBottom || lastRead === 0) {
         setTimeout(scrollBottom, 30);
       }
     },
     (error) => {
-      $('msgList').innerHTML =
-        '<div class="empty">⚠️ Error al cargar mensajes.<br><br>' +
-        '<small style="font-size:11px;opacity:.7">' + (error.message || error) + '</small></div>';
+      $('msgList').innerHTML = '<div class="empty">⚠️ Error al cargar mensajes.</div>';
     }
   );
+  
+  if($('main').classList.contains('active')) renderMain();
+  setTimeout(() => writePresence(chatId, 'join'), 100);
 }
 
 function chatBack(){
@@ -1300,26 +1281,18 @@ function chatBack(){
 }
 
 function renderMessages(msgs, lastRead){
-  const box = $('msgList');
-  if(!box) return;
-
+  const box = $('msgList'); if(!box) return;
   if(!Array.isArray(msgs)) msgs = [];
-
-  if(msgs.length === 0){
-    box.innerHTML = '<div class="empty">No hay mensajes aún.<br>¡Sé el primero en escribir! ✨</div>';
-    return;
-  }
-
+  if(msgs.length === 0){ box.innerHTML = '<div class="empty">No hay mensajes aún.<br>¡Sé el primero en escribir! ✨</div>'; return; }
   const esGrupal = state.currentChat === 'group';
   let html = '', prev = null;
   const myUid = state.user?.uid;
-  let dividerMostrado = false; // Para que solo salga una vez
+  let dividerMostrado = false;
 
   msgs.forEach(m => {
     if(!m) return;
 
-    // Lógica del separador de mensajes nuevos
-    if (!dividerMostrado && lastRead && m.createdAt > lastRead && m.senderId !== myUid) {
+    if (!dividerMostrado && lastRead > 0 && m.createdAt > lastRead && m.senderId !== myUid) {
       html += `<div class="msg-divider-wrapper"><div class="msg-divider">Mensajes nuevos</div></div>`;
       dividerMostrado = true;
     }
@@ -1329,37 +1302,20 @@ function renderMessages(msgs, lastRead){
       if(m.senderId === myUid) { prev = null; return; }
       const texto = m.action === 'join' ? 'ha entrado al chat.' : 'ha salido del chat.';
       html += `<div class="msg-system"><span>${esc(m.senderName || 'Alguien')} ${texto}</span></div>`;
-      prev = null;
-      return;
+      prev = null; return;
     }
-
     const mine = m.senderId === myUid;
     const showHead = !mine && prev !== m.senderId;
     const gap = prev !== null && prev !== m.senderId ? ' gap' : '';
-
     let content = '';
-    if(m.type === 'sticker') {
-      content = `<div class="bubble sticker-bubble"><img class="sticker-img" src="${m.text}" alt="sticker"></div>`;
-    } else if (m.type === 'photo') {
-      content = `<div class="bubble sticker-bubble"><img class="photo-img" src="${m.text}" alt="foto"></div>`;
-    } else {
-      content = `<div class="bubble ${mine ? 'mine' : ''}">${esc(m.text || '')}</div>`;
-    }
-
+    if(m.type === 'sticker') { content = `<div class="bubble sticker-bubble"><img class="sticker-img" src="${m.text}" alt="sticker"></div>`; }
+    else if (m.type === 'photo') { content = `<div class="bubble sticker-bubble"><img class="photo-img" src="${m.text}" alt="foto"></div>`; }
+    else { content = `<div class="bubble ${mine ? 'mine' : ''}">${esc(m.text || '')}</div>`; }
     if(mine){
-      html += `<div class="msg-row mine${gap}">
-        <div class="msg-col">
-          ${content}
-          <div class="msg-time">${fmtTime(m.createdAt)}</div>
-        </div>
-      </div>`;
+      html += `<div class="msg-row mine${gap}"><div class="msg-col">${content}<div class="msg-time">${fmtTime(m.createdAt)}</div></div></div>`;
     } else {
       html += `<div class="msg-row${gap}">
-        ${showHead
-          ? `<div class="avatar sm">
-               <img src="${m.senderAvatarUrl || DEFAULT_AVATAR}">
-             </div>`
-          : '<div class="avatar sm ghost"></div>'}
+        ${showHead ? `<div class="avatar sm"><img src="${m.senderAvatarUrl || DEFAULT_AVATAR}"></div>` : '<div class="avatar sm ghost"></div>'}
         <div class="msg-col">
           ${showHead ? `<div class="msg-name" style="color:${m.senderColor || '#666'}">${esc(m.senderName || 'Alguien')}</div>` : ''}
           ${content}
@@ -1369,9 +1325,7 @@ function renderMessages(msgs, lastRead){
     }
     prev = m.senderId;
   });
-
   box.innerHTML = html;
-}
 }
 
 function scrollBottom(){ const box = $('msgList'); box.scrollTop = box.scrollHeight; }
@@ -1439,7 +1393,7 @@ function closeStickerPanel(){ state.stickersOpen = false; $('panelStickers').sty
 
 async function cargarStickersAuto() {
   const grid = $('stickerGrid'); grid.innerHTML = ''; 
-  const prefijos = ['zen', 'yoosung', 'jumin', 'jaehee', 'seven', 'v', 'ray', 'saeran', 'unknown']; 
+  const prefijos = ['zen', 'yoosung', 'jumin', 'jaehee', 'seven', 'v']; 
   const MAX_STICKERS_POR_PERSONAJE = 30;
   let encontrados = 0, htmlGrid = '';
   const promesas = [];
