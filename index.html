@@ -887,14 +887,23 @@ function changeBGM(url) {
     return;
   }
   
-  if (currentBGM === url) return;
-  currentBGM = url;
-
   if (!url) {
     bgMusic.pause();
+    currentBGM = '';
     return;
   }
 
+  // Si ya es la canción actual, comprobamos si está pausada para darle al play
+  if (currentBGM === url) {
+    if (userInteracted && bgMusic.paused) {
+      bgMusic.play().catch(()=>{});
+    }
+    return;
+  }
+
+  currentBGM = url;
+
+  // Hacemos el fundido suave
   let vol = bgMusic.volume;
   const fadeOut = setInterval(() => {
     if (vol > 0.05) { vol -= 0.05; bgMusic.volume = vol; }
@@ -902,6 +911,8 @@ function changeBGM(url) {
       clearInterval(fadeOut);
       bgMusic.pause();
       bgMusic.src = url;
+      
+      // Si el usuario ya tocó la pantalla, le damos al play
       if (userInteracted) {
         bgMusic.play().catch(()=>{});
         let volIn = 0;
@@ -914,7 +925,6 @@ function changeBGM(url) {
     }
   }, 100);
 }
-
 function updateMusicForCurrentScreen() {
   const activeScreen = document.querySelector('.screen.active')?.id;
   if (!activeScreen) return;
