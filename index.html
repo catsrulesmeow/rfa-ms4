@@ -893,7 +893,7 @@ function changeBGM(url) {
     return;
   }
 
-  // Si ya es la canción actual, comprobamos si está pausada para darle al play
+  // Si ya estamos en esta canción, y está pausada, le damos play directo
   if (currentBGM === url) {
     if (userInteracted && bgMusic.paused) {
       bgMusic.play().catch(()=>{});
@@ -902,29 +902,17 @@ function changeBGM(url) {
   }
 
   currentBGM = url;
+  bgMusic.src = url;
+  bgMusic.volume = 0.35; // Volumen directo, sin fade in para evitar bloqueos
 
-  // Hacemos el fundido suave
-  let vol = bgMusic.volume;
-  const fadeOut = setInterval(() => {
-    if (vol > 0.05) { vol -= 0.05; bgMusic.volume = vol; }
-    else {
-      clearInterval(fadeOut);
-      bgMusic.pause();
-      bgMusic.src = url;
-      
-      // Si el usuario ya tocó la pantalla, le damos al play
-      if (userInteracted) {
-        bgMusic.play().catch(()=>{});
-        let volIn = 0;
-        bgMusic.volume = 0;
-        const fadeIn = setInterval(() => {
-          if (volIn < 0.35) { volIn += 0.05; bgMusic.volume = volIn; }
-          else clearInterval(fadeIn);
-        }, 100);
-      }
-    }
-  }, 100);
+  // Si el usuario ya tocó la pantalla, le damos play INMEDIATAMENTE
+  if (userInteracted) {
+    bgMusic.play().catch(e => {
+      console.warn("El navegador bloqueó la música. Asegúrate de haber hecho clic en la página.");
+    });
+  }
 }
+  
 function updateMusicForCurrentScreen() {
   const activeScreen = document.querySelector('.screen.active')?.id;
   if (!activeScreen) return;
