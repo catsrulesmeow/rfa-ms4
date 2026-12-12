@@ -46,21 +46,6 @@ body{
     box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 30px 80px rgba(0,0,0,.5);}
 }
 
-/* Capa semitransparente para que los menús se lean bien sobre la foto */
-.screen{
-  position:absolute;inset:0;display:none;flex-direction:column;
-  background-color: rgba(255, 251, 245, 0.88);
-  backdrop-filter: blur(3px);
-}
-.screen.active{display:flex;animation:fade .3s ease;}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-
-/* Excepciones: Chat y Perfil no llevan esta capa */
-#screen-chat, #screen-status { background-color: transparent; backdrop-filter: none; }
-
-.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
-.scroll::-webkit-scrollbar{width:0;}
-
 /* ========= SPLASH ========= */
 #splash{
   background:radial-gradient(circle at 50% 42%,#FFF4DC 0%,#FFE8C7 60%,#FFFBF5 100%);
