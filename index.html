@@ -789,16 +789,15 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// ========= 🎨 COLORES DE LOS PANELES (FIJO AQUÍ) =========
-// Pon aquí los colores que elegiste para tus 4 usuarios.
-// Se asignarán en el orden en que se registren (0, 1, 2, 3...)
-const PANEL_COLORS = [
-  '#5d5c46', // Color 1 (El que ya tenías)
-  '#8b5a2b', // Color 2 (Marrón)
-  '#4a5d63', // Color 3 (Azul grisáceo)
-  '#6b2d5c'  // Color 4 (Púrpura oscuro)
-];
-
+// ========= 🎨 COLORES POR CORREO ELECTRÓNICO =========
+// Cambia los correos por los de ustedes y pon el color que quieras
+const EMAIL_COLORS = {
+  'meow404lolol@rfa.com': '#fff2aa',      // Rika
+  'cardi6beck@rfa.com': '#e8d1a6',  // Cardia
+  'kenk4nek@rfa.com': '#eaeaea',  // Ken
+  'kop4aSa3@rfa.com': '#a3ffff'   // Kopa
+};
+const DEFAULT_PANEL_COLOR = '#525252'; // Color por si alguien más se registra
 // ========= DICCIONARIO DE TRADUCCIONES =========
 const TRANSLATIONS = {
   es: {
@@ -1210,9 +1209,7 @@ async function doAuth(){
       
       // Asignar un color de panel basado en cuántos usuarios hay
       // (esto es un truco simple, si se borra un usuario podría repetirse, pero servirá)
-      const usersSnap = await getDocs(collection(db, 'users'));
-      const index = usersSnap.size % PANEL_COLORS.length;
-      const assignedColor = PANEL_COLORS[index];
+      const assignedColor = EMAIL_COLORS[email] || DEFAULT_PANEL_COLOR;
 
       const profile = { 
         name, email, color: pickColor(), avatarUrl: null, bannerUrl: null, 
@@ -1697,11 +1694,14 @@ function renderStatus(uid){
     coverBg.style.backgroundImage = `url('wallpapers/menu-bg.jpg')`;
   }
   
-  if (u.panelColor) {
-    panel.style.backgroundColor = u.panelColor;
-  } else {
-    panel.style.backgroundColor = '#5d5c46';
+    // Asignar color basado en el correo del usuario
+  let assignedColor = DEFAULT_PANEL_COLOR;
+  if (u.email && EMAIL_COLORS[u.email]) {
+    assignedColor = EMAIL_COLORS[u.email];
+  } else if (u.panelColor) {
+    assignedColor = u.panelColor;
   }
+  panel.style.backgroundColor = assignedColor;
 }
 function statusBack(){ go(state.previousScreen || 'main'); }
 
