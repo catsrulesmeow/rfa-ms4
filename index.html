@@ -1148,7 +1148,8 @@ function changeLanguage(lang) {
 // ========= NAVEGACIÓN =========
 function go(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  $(id).classList.add('active');
+  const target = $(id);
+  if (target) target.classList.add('active');
   
   if(id==='main') renderMain();
   if(id==='screen-private') renderPrivateList();
@@ -1169,13 +1170,13 @@ window.addEventListener('load', () => {
     const iv = setInterval(() => {
       p += 18;
       if(p > 100) p = 100;
-      $('progressFill').style.width = p + '%';
-      $('loadingSub').textContent = p + '%';
+      if($('progressFill')) $('progressFill').style.width = p + '%';
+      if($('loadingSub')) $('loadingSub').textContent = p + '%';
       
-      if(p < 30) $('loadingText').textContent = TRANSLATIONS[state.settings.language]["load.connect"];
-      else if(p < 60) $('loadingText').textContent = state.settings.language === 'es' ? 'Cargando tu perfil...' : 'Loading your profile...';
-      else if(p < 90) $('loadingText').textContent = state.settings.language === 'es' ? 'Sincronizando mensajes...' : 'Syncing messages...';
-      else $('loadingText').textContent = state.settings.language === 'es' ? '¡Todo listo!' : 'All set!';
+      if(p < 30) { if($('loadingText')) $('loadingText').textContent = TRANSLATIONS[state.settings.language]["load.connect"]; }
+      else if(p < 60) { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? 'Cargando tu perfil...' : 'Loading your profile...'; }
+      else if(p < 90) { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? 'Sincronizando mensajes...' : 'Syncing messages...'; }
+      else { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? '¡Todo listo!' : 'All set!'; }
 
       if(p >= 100){
         clearInterval(iv);
@@ -1301,6 +1302,7 @@ function subscribePresence() {
 function renderActiveUsers(presences) {
   if (state.currentChat !== 'group') return;
   const statusEl = $('chatStatus');
+  if (!statusEl) return;
   const active = presences.filter(p => Date.now() - p.ts < 60000);
   if (active.length === 0) { statusEl.textContent = state.settings.language === 'es' ? 'Nadie activo' : 'Nobody active'; return; }
   statusEl.textContent = active.map(p => p.name).join(', ');
@@ -1316,10 +1318,10 @@ function subscribeUsers(){
         state.allUsers[d.id] = { uid: d.id, ...data };
       }
     });
-    if($('main').classList.contains('active')) renderMain();
-    if($('screen-private').classList.contains('active')) renderPrivateList();
-    if($('screen-calls').classList.contains('active')) renderCalls();
-    if($('screen-status').classList.contains('active') && state.statusUser) renderStatus(state.statusUser);
+    if($('main') && $('main').classList.contains('active')) renderMain();
+    if($('screen-private') && $('screen-private').classList.contains('active')) renderPrivateList();
+    if($('screen-calls') && $('screen-calls').classList.contains('active')) renderCalls();
+    if($('screen-status') && $('screen-status').classList.contains('active') && state.statusUser) renderStatus(state.statusUser);
     subscribePrivateNotifications();
   });
 }
@@ -1355,14 +1357,14 @@ function subscribeGroup(){
         state.groupPreview = { text: last.type === 'sticker' ? '🎨 Sticker' : (last.type === 'photo' ? '📷 Foto' : last.text), sender: last.senderName, ts: last.createdAt, uid: last.senderId };
       } else { state.groupPreview = null; }
       initialized = true;
-      if($('main').classList.contains('active')) renderMain();
+      if($('main') && $('main').classList.contains('active')) renderMain();
     }
   );
 }
 
 function renderMain(){
   if(!state.profile) return;
-  $('mainName').textContent = state.profile.name.split(' ')[0];
+  if($('mainName')) $('mainName').textContent = state.profile.name.split(' ')[0];
   
   let usersToDisplay = [];
   if (state.profile) {
@@ -1372,29 +1374,38 @@ function renderMain(){
 
   const total = state.unread.group || 0;
   
-  if (total > 0) {
-    $('mainSub').textContent = state.settings.language === 'es' ? `Tienes ${total} mensajes nuevos` : `You have ${total} new messages`;
-  } else {
-    $('mainSub').textContent = usersToDisplay.length === 1 
-      ? (state.settings.language === 'es' ? 'Invita a tus amigos a registrarse ✨' : 'Invite your friends to sign up ✨')
-      : (state.settings.language === 'es' ? `${usersToDisplay.length} miembros en Aurora` : `${usersToDisplay.length} members in Aurora`);
+  if($('mainSub')) {
+    if (total > 0) {
+      $('mainSub').textContent = state.settings.language === 'es' ? `Tienes ${total} mensajes nuevos` : `You have ${total} new messages`;
+    } else {
+      $('mainSub').textContent = usersToDisplay.length === 1 
+        ? (state.settings.language === 'es' ? 'Invita a tus amigos a registrarse ✨' : 'Invite your friends to sign up ✨')
+        : (state.settings.language === 'es' ? `${usersToDisplay.length} miembros en Aurora` : `${usersToDisplay.length} members in Aurora`);
+    }
   }
 
-  $('storyRow').innerHTML = usersToDisplay.map(u => `
-      <div class="story" onclick="handleUserClick('${u.uid}')">
-        <div class="story-ring"><div class="avatar lg"><img src="${u.avatarUrl || DEFAULT_AVATAR}"></div></div>
-        <div class="story-name">${esc(u.isMe ? (state.settings.language === 'es' ? 'Tú' : 'You') : u.name.split(' ')[0])}</div>
-      </div>
-    `).join('');
-    
-  if(state.groupPreview){
-    const short = state.groupPreview.text.length > 22 ? state.groupPreview.text.slice(0,22) + '...' : state.groupPreview.text;
-    $('groupSub').textContent = state.groupPreview.sender.split(' ')[0] + ': ' + short;
-  } else { 
-    $('groupSub').textContent = state.settings.language === 'es' ? 'Sé el primero en escribir' : 'Be the first to write'; 
+  if($('storyRow')) {
+    $('storyRow').innerHTML = usersToDisplay.map(u => `
+        <div class="story" onclick="handleUserClick('${u.uid}')">
+          <div class="story-ring"><div class="avatar lg"><img src="${u.avatarUrl || DEFAULT_AVATAR}"></div></div>
+          <div class="story-name">${esc(u.isMe ? (state.settings.language === 'es' ? 'Tú' : 'You') : u.name.split(' ')[0])}</div>
+        </div>
+      `).join('');
   }
+    
+  if($('groupSub')) {
+    if(state.groupPreview){
+      const short = state.groupPreview.text.length > 22 ? state.groupPreview.text.slice(0,22) + '...' : state.groupPreview.text;
+      $('groupSub').textContent = state.groupPreview.sender.split(' ')[0] + ': ' + short;
+    } else { 
+      $('groupSub').textContent = state.settings.language === 'es' ? 'Sé el primero en escribir' : 'Be the first to write'; 
+    }
+  }
+  
   const gb = $('groupBadge');
-  if((state.unread.group || 0) > 0){ gb.style.display = 'grid'; gb.textContent = state.unread.group > 99 ? '99+' : state.unread.group; } else gb.style.display = 'none';
+  if(gb) {
+    if((state.unread.group || 0) > 0){ gb.style.display = 'grid'; gb.textContent = state.unread.group > 99 ? '99+' : state.unread.group; } else gb.style.display = 'none';
+  }
 }
 
 window.handleUserClick = (uid) => {
@@ -1408,8 +1419,8 @@ window.handleUserClick = (uid) => {
 
 function renderPrivateList(){
   const others = Object.values(state.allUsers);
-  if(others.length === 0){ $('privateList').innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'Aún no hay otros usuarios registrados.' : 'No other registered users yet.'}</div>`; return; }
-  $('privateList').innerHTML = others.map(u => `
+  if(others.length === 0){ if($('privateList')) $('privateList').innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'Aún no hay otros usuarios registrados.' : 'No other registered users yet.'}</div>`; return; }
+  if($('privateList')) $('privateList').innerHTML = others.map(u => `
     <div class="list-item" onclick="openPrivateChat('${u.uid}')">
       <div class="avatar md"><img src="${u.avatarUrl || DEFAULT_AVATAR}"></div>
       <div class="li-body"><div class="li-title">${esc(u.name)}</div><div class="li-sub">${esc(u.status || (state.settings.language === 'es' ? 'Sin estado' : 'No status'))}</div></div>
@@ -1434,39 +1445,45 @@ function openChat(chatId, name, emoji, color, subtitle){
   const chatHead = $('chatHead');
   const screenChat = $('screen-chat');
 
-  $('btnSticker').style.display = isGroup ? 'grid' : 'none';
-  $('btnPhoto').style.display = isGroup ? 'grid' : 'none';
+  if($('btnSticker')) $('btnSticker').style.display = isGroup ? 'grid' : 'none';
+  if($('btnPhoto')) $('btnPhoto').style.display = isGroup ? 'grid' : 'none';
   if (!isGroup) closeStickerPanel();
 
   if (isGroup) {
-    chatHead.classList.add('group-mode');
-    $('chatAvatar').style.display = 'none';
-    $('chatStatus').textContent = 'Cargando...';
+    if(chatHead) chatHead.classList.add('group-mode');
+    if($('chatAvatar')) $('chatAvatar').style.display = 'none';
+    if($('chatStatus')) $('chatStatus').textContent = 'Cargando...';
     
     const wpTime = getTimeOfDayForWallpaper();
-    screenChat.style.backgroundImage = `url('${WALLPAPERS[wpTime]}')`;
-    screenChat.classList.add('group-bg');
+    if(screenChat) {
+      screenChat.style.backgroundImage = `url('${WALLPAPERS[wpTime]}')`;
+      screenChat.classList.add('group-bg');
+    }
     
     startHeartbeat();
   } else {
-    chatHead.classList.remove('group-mode');
-    screenChat.classList.remove('group-bg');
-    screenChat.style.backgroundImage = 'none'; 
-    $('chatAvatar').style.display = 'grid';
+    if(chatHead) chatHead.classList.remove('group-mode');
+    if(screenChat) {
+      screenChat.classList.remove('group-bg');
+      screenChat.style.backgroundImage = 'none'; 
+    }
+    if($('chatAvatar')) $('chatAvatar').style.display = 'grid';
     
     stopHeartbeat();
     removePresence();
     
     let realAvatar = state.allUsers[state.privateOtherUid]?.avatarUrl || DEFAULT_AVATAR;
-    $('chatAvatar').innerHTML = `<img src="${realAvatar}">`;
-    $('chatAvatar').style.background = 'transparent';
-    $('chatAvatar').style.borderColor = color + 'aa';
-    $('chatStatus').textContent = subtitle;
+    if($('chatAvatar')) {
+      $('chatAvatar').innerHTML = `<img src="${realAvatar}">`;
+      $('chatAvatar').style.background = 'transparent';
+      $('chatAvatar').style.borderColor = color + 'aa';
+    }
+    if($('chatStatus')) $('chatStatus').textContent = subtitle;
   }
 
-  $('chatName').textContent = name;
+  if($('chatName')) $('chatName').textContent = name;
   go('screen-chat');
-  $('msgList').innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'Cargando mensajes...' : 'Loading messages...'}</div>`;
+  if($('msgList')) $('msgList').innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'Cargando mensajes...' : 'Loading messages...'}</div>`;
 
   const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'desc'), limit(100));
   
@@ -1490,14 +1507,14 @@ function openChat(chatId, name, emoji, color, subtitle){
       renderMessages(msgs);
       
       const box = $('msgList');
-      box.scrollTop = box.scrollHeight;
+      if (box) box.scrollTop = box.scrollHeight;
     },
     (error) => {
-      $('msgList').innerHTML = '<div class="empty">⚠️ Error al cargar mensajes.</div>';
+      if($('msgList')) $('msgList').innerHTML = '<div class="empty">⚠️ Error al cargar mensajes.</div>';
     }
   );
   
-  if($('main').classList.contains('active')) renderMain();
+  if($('main') && $('main').classList.contains('active')) renderMain();
   setTimeout(() => writePresence(chatId, 'join'), 100);
 }
 
@@ -1554,10 +1571,11 @@ function renderMessages(msgs){
   box.innerHTML = html;
 }
 
-function scrollBottom(){ const box = $('msgList'); box.scrollTop = box.scrollHeight; }
+function scrollBottom(){ const box = $('msgList'); if(box) box.scrollTop = box.scrollHeight; }
 
 async function sendMessage(){
-  const input = $('chatInput'); const text = input.value.trim();
+  const input = $('chatInput'); if(!input) return;
+  const text = input.value.trim();
   if(!text || !state.currentChat || !state.profile) return;
   input.value = '';
   try {
@@ -1627,20 +1645,29 @@ async function writePresence(chatId, action){
   } catch(e){}
 }
 
-$('chatInput').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); } });
+if($('chatInput')) {
+  $('chatInput').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); } });
+}
 
 function toggleStickerPanel(){
   state.stickersOpen = !state.stickersOpen;
   const panel = $('panelStickers');
+  if (!panel) return;
   if (state.stickersOpen) { panel.classList.add('active'); scrollBottom(); } 
   else { panel.classList.remove('active'); }
 }
-function closeStickerPanel(){ state.stickersOpen = false; $('panelStickers').classList.remove('active'); }
+function closeStickerPanel(){ 
+  state.stickersOpen = false; 
+  const panel = $('panelStickers');
+  if(panel) panel.classList.remove('active'); 
+}
 
 async function cargarStickersAuto() {
   const tabsContainer = $('stickerTabs');
   const gridsContainer = $('stickerGrids');
-  const PREFIX_NAMES = {'zen': 'Zen','yoosung': 'Yoosung','jumin': 'Jumin','jaehee': 'Jaehee','seven': 'Seven','v': 'V'};
+  if (!tabsContainer || !gridsContainer) return;
+  
+  const PREFIX_NAMES = {'zen': 'Zen','yoosung': 'Yoosung','jumin': 'Jumin','jaehee': 'Jaehee','seven': 'Seven','v': 'V', 'ray': 'Ray', 'saeran': 'Saeran', 'unknown': 'Unknown'};
   const prefijos = Object.keys(PREFIX_NAMES);
   const MAX = 30;
   let found = {}; prefijos.forEach(p => found[p] = []);
@@ -1701,38 +1728,42 @@ function openStatus(uid){
 function renderStatus(uid){
   const u = state.allUsers[uid]; if(!u) return;
   
-  $('statusAvatar').src = u.avatarUrl || DEFAULT_AVATAR;
-  $('statusName').textContent = u.name;
-  $('statusMsg').textContent = '"' + (u.status || (state.settings.language === 'es' ? 'Sin estado' : 'No status')) + '"';
+  if($('statusAvatar')) $('statusAvatar').src = u.avatarUrl || DEFAULT_AVATAR;
+  if($('statusName')) $('statusName').textContent = u.name;
+  if($('statusMsg')) $('statusMsg').textContent = '"' + (u.status || (state.settings.language === 'es' ? 'Sin estado' : 'No status')) + '"';
   
   const coverBg = $('profileCoverBg');
   const panel = $('profileBottomPanel');
   
-  if (u.bannerUrl) {
-    coverBg.style.backgroundImage = `url('${u.bannerUrl}')`;
-  } else {
-    coverBg.style.backgroundImage = `url('wallpapers/menu-bg.jpg')`;
+  if (coverBg) {
+    if (u.bannerUrl) {
+      coverBg.style.backgroundImage = `url('${u.bannerUrl}')`;
+    } else {
+      coverBg.style.backgroundImage = `url('wallpapers/menu-bg.jpg')`;
+    }
   }
   
-  let assignedColor = DEFAULT_PANEL_COLOR;
-  if (u.email && EMAIL_COLORS[u.email]) {
-    assignedColor = EMAIL_COLORS[u.email];
-  } else if (u.panelColor) {
-    assignedColor = u.panelColor;
+  if (panel) {
+    let assignedColor = DEFAULT_PANEL_COLOR;
+    if (u.email && EMAIL_COLORS[u.email]) {
+      assignedColor = EMAIL_COLORS[u.email];
+    } else if (u.panelColor) {
+      assignedColor = u.panelColor;
+    }
+    
+    let r = parseInt(assignedColor.slice(1, 3), 16);
+    let g = parseInt(assignedColor.slice(3, 5), 16);
+    let b = parseInt(assignedColor.slice(5, 7), 16);
+    panel.style.backgroundColor = `rgba(${r}, ${g}, ${b}, 0.3)`; 
   }
-  
-  let r = parseInt(assignedColor.slice(1, 3), 16);
-  let g = parseInt(assignedColor.slice(3, 5), 16);
-  let b = parseInt(assignedColor.slice(5, 7), 16);
-  panel.style.backgroundColor = `rgba(${r}, ${g}, ${b}, 0.3)`; 
 }
 function statusBack(){ go(state.previousScreen || 'main'); }
 
 function renderEditProfile(){
   if(!state.profile) return;
-  $('editAvatarPreview').src = state.profile.avatarUrl || DEFAULT_AVATAR;
-  $('setName').value = state.profile.name || '';
-  $('setStatus').value = state.profile.status || '';
+  if($('editAvatarPreview')) $('editAvatarPreview').src = state.profile.avatarUrl || DEFAULT_AVATAR;
+  if($('setName')) $('setName').value = state.profile.name || '';
+  if($('setStatus')) $('setStatus').value = state.profile.status || '';
 }
 
 function setCallTab(tab){ state.callTab = tab; $('tabHistory').classList.toggle('active', tab === 'history'); $('tabContacts').classList.toggle('active', tab === 'contacts'); renderCalls(); }
@@ -1741,12 +1772,12 @@ async function loadCalls(){
   try {
     const q = query(collection(db, 'users', state.user.uid, 'calls'), orderBy('createdAt', 'desc'), limit(50));
     const snap = await getDocs(q); state.calls = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if($('screen-calls').classList.contains('active')) renderCalls();
+    if($('screen-calls') && $('screen-calls').classList.contains('active')) renderCalls();
   } catch(e){}
 }
 
 function renderCalls(){
-  const body = $('callsBody');
+  const body = $('callsBody'); if(!body) return;
   if(state.callTab === 'history'){
     if(!state.calls.length){ body.innerHTML = `<div class="empty">${state.settings.language === 'es' ? 'Todavía no hay llamadas.<br>Pulsa en un contacto para llamar. 📞' : 'No calls yet.<br>Tap a contact to call. 📞'}</div>`; return; }
     body.innerHTML = state.calls.map(c => {
@@ -1776,20 +1807,23 @@ function startCall(uid){
   if(callState.user) return;
   const u = state.allUsers[uid]; if(!u) return;
   callState = { user:uid, seconds:0, connected:false, timer:null, answerTimeout:null };
-  const av = $('callAvatar'); av.innerHTML = `<img src="${u.avatarUrl || DEFAULT_AVATAR}">`;
-  av.style.background = 'transparent'; av.style.borderColor = u.color + 'aa';
-  $('callName').textContent = u.name; $('callStatus').textContent = TRANSLATIONS[state.settings.language]["call.calling"];
-  $('callOverlay').classList.add('show');
+  const av = $('callAvatar'); if(av) { av.innerHTML = `<img src="${u.avatarUrl || DEFAULT_AVATAR}">`; av.style.background = 'transparent'; av.style.borderColor = u.color + 'aa'; }
+  if($('callName')) $('callName').textContent = u.name;
+  if($('callStatus')) $('callStatus').textContent = TRANSLATIONS[state.settings.language]["call.calling"];
+  if($('callOverlay')) $('callOverlay').classList.add('show');
+  
   const willAnswer = Math.random() > 0.2;
   callState.answerTimeout = setTimeout(() => {
-    if(!willAnswer){ $('callStatus').textContent = state.settings.language === 'es' ? 'No disponible' : 'Unavailable'; setTimeout(() => endCall(true), 1600); return; }
-    callState.connected = true; $('callStatus').textContent = '00:00';
-    callState.timer = setInterval(() => { callState.seconds++; $('callStatus').textContent = fmtDur(callState.seconds); }, 1000);
+    if(!willAnswer){ if($('callStatus')) $('callStatus').textContent = state.settings.language === 'es' ? 'No disponible' : 'Unavailable'; setTimeout(() => endCall(true), 1600); return; }
+    callState.connected = true; if($('callStatus')) $('callStatus').textContent = '00:00';
+    callState.timer = setInterval(() => { callState.seconds++; if($('callStatus')) $('callStatus').textContent = fmtDur(callState.seconds); }, 1000);
   }, 2200 + Math.random()*1200);
 }
 
 async function endCall(noAnswer){
-  clearTimeout(callState.answerTimeout); clearInterval(callState.timer); $('callOverlay').classList.remove('show');
+  clearTimeout(callState.answerTimeout); clearInterval(callState.timer); 
+  if($('callOverlay')) $('callOverlay').classList.remove('show');
+  
   if(callState.user){
     const uid = callState.user; const u = state.allUsers[uid]; const duration = callState.connected ? callState.seconds : 0;
     try {
@@ -1810,21 +1844,21 @@ function callFromChat(){
 
 // ========= SETTINGS =========
 function switchSettingsTab(tab) {
-  $('tabSetGeneral').classList.toggle('active', tab === 'general');
-  $('tabSetAudio').classList.toggle('active', tab === 'audio');
-  $('set-general').style.display = tab === 'general' ? 'block' : 'none';
-  $('set-audio').style.display = tab === 'audio' ? 'block' : 'none';
+  if($('tabSetGeneral')) $('tabSetGeneral').classList.toggle('active', tab === 'general');
+  if($('tabSetAudio')) $('tabSetAudio').classList.toggle('active', tab === 'audio');
+  if($('set-general')) $('set-general').style.display = tab === 'general' ? 'block' : 'none';
+  if($('set-audio')) $('set-audio').style.display = tab === 'audio' ? 'block' : 'none';
 }
 
 function renderSettings(){
   if(!state.profile) return;
-  $('setLanguage').value = state.settings.language;
-  $('tgNotifGroup').checked = state.settings.notifGroup;
-  $('tgNotifPrivate').checked = state.settings.notifPrivate;
-  $('tgMusic').checked = state.settings.music; 
-  $('rangeMusic').value = state.settings.musicVolume;
-  $('tgSound').checked = state.settings.sound; 
-  $('rangeSfx').value = state.settings.sfxVolume;
+  if($('setLanguage')) $('setLanguage').value = state.settings.language;
+  if($('tgNotifGroup')) $('tgNotifGroup').checked = state.settings.notifGroup;
+  if($('tgNotifPrivate')) $('tgNotifPrivate').checked = state.settings.notifPrivate;
+  if($('tgMusic')) $('tgMusic').checked = state.settings.music; 
+  if($('rangeMusic')) $('rangeMusic').value = state.settings.musicVolume;
+  if($('tgSound')) $('tgSound').checked = state.settings.sound; 
+  if($('rangeSfx')) $('rangeSfx').value = state.settings.sfxVolume;
 }
 
 function toggleNotifGroup(enabled) {
@@ -1888,7 +1922,7 @@ window.uploadAvatar = (input) => {
   const file = input.files[0]; if(!file) return;
   compressImage(file, (base64) => {
     state.profile.avatarUrl = base64;
-    $('editAvatarPreview').src = base64;
+    if($('editAvatarPreview')) $('editAvatarPreview').src = base64;
     alert('Foto lista. Pulsa "Guardar cambios" para aplicarla.');
   }, 200);
 };
