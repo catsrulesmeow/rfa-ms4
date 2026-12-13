@@ -323,10 +323,13 @@ body{
 /* ========= PERFIL (VER) ========= */
 #screen-status { background-color: #1a1a1a; }
 .profile-screen-content { display: flex; flex-direction: column; height: 100%; position: relative; }
-.profile-cover { flex: 1; position: relative; overflow: hidden; background-color: #111; }
-.profile-cover-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
-.profile-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.8) 100%); }
 
+/* El banner ocupa la parte de arriba */
+.profile-cover { height: 55%; position: relative; overflow: hidden; background-color: #111; }
+.profile-cover-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.profile-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 70%, rgba(0,0,0,0.4) 100%); }
+
+/* El panel de abajo */
 .profile-bottom {
   height: 45%;
   /* El color de fondo se inyecta con JS en RGBA */
@@ -334,74 +337,61 @@ body{
   background-size: 15px 15px;
   position: relative;
   padding: 20px;
-  border-top: 2px solid #333;
   display: flex;
   flex-direction: column;
 }
 
-.profile-avatar-box {
-  position: absolute;
-  top: -60px;
-  left: 30px;
-  width: 110px;
-  height: 110px;
-  background: #fff;
-  border: 3px solid #fce883; /* Borde amarillo */
+/* Fila que contiene la foto y el nombre */
+.profile-header-row {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end; /* Alinea el texto con la parte de abajo de la foto */
+  margin-top: -80px; /* Sube la foto para que se superponga al banner */
+  margin-bottom: 30px;
+}
+
+/* La foto cuadrada con borde amarillo */
+.profile-avatar-box {
+  width: 120px;
+  height: 120px;
+  background: #fff;
+  border: 3px solid #fce883;
+  flex: 0 0 auto;
   box-shadow: 0 4px 10px rgba(0,0,0,0.5);
   z-index: 2;
 }
 .profile-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
 
-.profile-info {
-  margin-top: 60px; /* Empuja el nombre hacia abajo */
-  margin-left: 150px; /* Lo alinea a la derecha de la foto */
-  color: white;
+/* El nombre al lado de la foto */
+.profile-name-box {
+  flex: 1;
+  padding-left: 20px;
+  padding-bottom: 10px;
 }
-.profile-info h2 {
+.profile-name-box h2 {
   font-family: 'Nunito', sans-serif; 
   font-size: 28px; 
   margin: 0; 
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.5); 
-  letter-spacing: 1px;
+  color: white;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.8); 
 }
 
-.profile-status-wrapper {
-  margin-top: auto; /* Lo empuja hacia la parte de abajo */
+/* El estado en el centro de la parte de abajo */
+.profile-status-box {
+  flex: 1;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
+  align-items: center; /* Centra verticalmente */
+  justify-content: center; /* Centra horizontalmente */
+  padding: 0 20px;
 }
-.profile-status-wrapper .status-msg {
+.profile-status-box .status-msg {
   font-family: 'Gaegu', cursive; 
-  font-size: 20px; 
+  font-size: 24px; /* Letra un poco más grande como en la foto */
   color: #e0e0e0; 
   margin: 0;
   line-height: 1.4; 
-  text-shadow: 1px 1px 1px rgba(0,0,0,0.8);
+  text-align: center;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
 }
-.edit-icon { font-size: 16px; }
-
-.profile-actions-btn { text-align: center; }
-.btn-retro {
-  background: transparent;
-  border: 2px solid white;
-  color: white;
-  padding: 8px 30px;
-  font-size: 15px;
-  font-weight: 800;
-  border-radius: 6px;
-  cursor: pointer;
-  text-transform: uppercase;
-  box-shadow: inset 0 0 0 2px #5d5c46, 0 0 0 2px white; /* Efecto doble borde */
-  transition: .2s;
-  font-family: 'Nunito', sans-serif;
-}
-.btn-retro:active { transform: scale(0.95); }
 
 /* ========= SETTINGS ========= */
 .settings-group{
@@ -635,28 +625,26 @@ input[type=range]:focus { outline: none; }
       <div class="spacer"></div>
     </header>
 
-        <div class="profile-screen-content">
+    <div class="profile-screen-content">
       <div class="profile-cover">
         <div class="profile-cover-bg" id="profileCoverBg"></div>
       </div>
       
       <div class="profile-bottom" id="profileBottomPanel">
-        <div class="profile-avatar-box">
-          <img id="statusAvatar" src="default-avatar.png">
+        
+        <div class="profile-header-row">
+          <div class="profile-avatar-box">
+            <img id="statusAvatar" src="default-avatar.png">
+          </div>
+          <div class="profile-name-box">
+            <h2 id="statusName">...</h2>
+          </div>
         </div>
         
-        <div class="profile-info">
-          <h2 id="statusName">...</h2>
-        </div>
-        
-        <div class="profile-status-wrapper">
+        <div class="profile-status-box">
           <p class="status-msg" id="statusMsg">...</p>
-          <span class="edit-icon">✏️</span>
         </div>
 
-        <div class="profile-actions-btn">
-           <button class="btn-retro" onclick="statusBack()">Aceptar</button>
-        </div>
       </div>
     </div>
   </section>
