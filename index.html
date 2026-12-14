@@ -2031,12 +2031,6 @@ window.addEventListener('beforeunload', () => {
   removePresence();
 });
 
-if('serviceWorker' in navigator){
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').catch(err => console.warn('⚠️ SW error:', err));
-  });
-}
-
 // Exponer al HTML
 window.go = go; 
 window.switchAuth = switchAuth; 
