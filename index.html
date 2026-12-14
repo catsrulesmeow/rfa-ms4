@@ -803,6 +803,10 @@ import {
   query, orderBy, limit, onSnapshot, getDocs
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
+// Estos manejadores se usan desde atributos onclick del HTML. Así quedan
+// disponibles incluso si una inicialización posterior del módulo falla.
+Object.assign(window, { toggleStickerPanel, statusBack, switchSettingsTab, saveProfile });
+
 const firebaseConfig = {
   apiKey: "AIzaSyAi_Do4V3O2Pffy_N7uyrCcowtCZ93W-_4",
   authDomain: "rfamessenger-f30ee.firebaseapp.com",
