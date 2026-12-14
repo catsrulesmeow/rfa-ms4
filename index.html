@@ -321,7 +321,7 @@ body{
 .call-type.missed{color:var(--danger);}
 
 /* ========= PERFIL (VER) ========= */
-#screen-status { background-color: #1a1a1a; }
+#screen-status { background:url('wallpapers/menu-bg.jpg') center/cover; }
 .profile-screen-content { display: flex; flex-direction: column; height: 100%; position: relative; }
 .profile-cover { height: 55%; position: relative; overflow: hidden; background-color: #111; }
 .profile-cover-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
@@ -409,6 +409,7 @@ body{
   border:0;border-radius:0;padding:0;text-align:left;
 }
 .profile-editor-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.profile-view-cover{cursor:default;}
 .profile-editor-cover-hint{
   position:absolute;right:10px;bottom:10px;padding:5px 9px;border-radius:99px;
   background:rgba(0,0,0,.45);color:#fff;font-size:12px;opacity:0;transition:opacity .15s;
@@ -435,10 +436,13 @@ body{
   font-family:Arial,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.55);
 }
 .profile-editor-name{font-size:25px;text-align:center;}
+.profile-view-avatar{cursor:default;}
+.profile-view-name{margin:0;padding:0;font-size:30px;cursor:default;}
 .profile-editor-status-wrap{
   position:absolute;top:51%;left:12px;right:12px;display:flex;justify-content:center;align-items:center;
 }
 .profile-editor-status{font-family:'Nanum Myeongjo',serif;font-size:18px;text-align:center;}
+.profile-view-status{max-width:100%;margin:0;font-size:21px;line-height:1.35;cursor:default;}
 .profile-editor-edit-input{
   width:min(90%,280px);padding:8px 10px;border:1px solid rgba(255,255,255,.75);
   border-radius:5px;background:rgba(0,0,0,.35);color:#fff;text-align:center;
@@ -686,29 +690,28 @@ input[type=range]:focus { outline: none; }
 
   <!-- ========= PANTALLA DE PERFIL (VER) ========= -->
   <section id="screen-status" class="screen">
-    <header class="topbar" style="background:transparent; border:none; position:absolute; top:0; left:0; right:0; z-index:10;">
-      <button class="icon-btn" onclick="statusBack()" style="background:rgba(0,0,0,0.5); border:none; color:white;">←</button>
-      <div class="title" data-i18n="status.title" style="color:white; text-shadow:1px 1px 3px rgba(0,0,0,0.8);">Perfil</div>
-      <div class="spacer"></div>
+    <div class="profile-editor-statusbar">
+      <span id="profileStatusTime">12:00 PM</span>
+      <button aria-label="Abrir ajustes" onclick="go('settings')">⚙</button>
+    </div>
+    <header class="profile-editor-nav">
+      <button aria-label="Regresar" onclick="statusBack()">◀</button>
+      <span>Profile</span>
+      <span></span>
     </header>
-
-    <div class="profile-screen-content">
-      <div class="profile-cover">
+    <div class="profile-editor-workspace">
+      <div class="profile-editor-cover profile-view-cover">
         <div class="profile-cover-bg" id="profileCoverBg"></div>
       </div>
-      
-      <div class="profile-bottom" id="profileBottomPanel">
-        <div class="profile-header-row">
-          <div class="profile-avatar-box">
-            <img id="statusAvatar" src="default-avatar.png">
-          </div>
-          <div class="profile-name-box">
-            <h2 id="statusName">...</h2>
-          </div>
+      <div class="profile-editor-panel" id="profileBottomPanel">
+        <div class="profile-editor-avatar profile-view-avatar">
+          <img id="statusAvatar" src="default-avatar.png" alt="Foto de perfil">
         </div>
-        
-        <div class="profile-status-box">
-          <p class="status-msg" id="statusMsg">...</p>
+        <div class="profile-editor-name-wrap">
+          <h2 id="statusName" class="profile-editor-name profile-view-name">...</h2>
+        </div>
+        <div class="profile-editor-status-wrap">
+          <p id="statusMsg" class="profile-editor-status profile-view-status">...</p>
         </div>
       </div>
     </div>
@@ -1813,7 +1816,8 @@ function renderStatus(uid){
   
   if($('statusAvatar')) $('statusAvatar').src = u.avatarUrl || DEFAULT_AVATAR;
   if($('statusName')) $('statusName').textContent = u.name;
-  if($('statusMsg')) $('statusMsg').textContent = '"' + (u.status || (state.settings.language === 'es' ? 'Sin estado' : 'No status')) + '"';
+  if($('statusMsg')) $('statusMsg').textContent = u.status || (state.settings.language === 'es' ? 'Sin estado' : 'No status');
+  if($('profileStatusTime')) $('profileStatusTime').textContent = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' }).replace(' ', '');
   
   const coverBg = $('profileCoverBg');
   const panel = $('profileBottomPanel');
