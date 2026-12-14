@@ -387,13 +387,81 @@ body{
 }
 
 /* ========= PERFIL (EDITAR) ========= */
-#screen-edit-profile { background-color: var(--bg); }
-.edit-profile-scroll { padding: 20px 18px; }
-.avatar-preview-container { text-align: center; margin-bottom: 20px; }
-.avatar-preview {
-  width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
-  border: 3px solid var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  margin: 0 auto 10px;
+#screen-edit-profile { background:#050606; }
+.profile-editor-statusbar{
+  height:58px;flex:0 0 58px;padding:0 13px;display:flex;align-items:center;
+  justify-content:space-between;color:#f5f5f5;background:#050606;font-size:14px;
+}
+.profile-editor-statusbar button,.profile-editor-nav button{
+  border:0;background:transparent;color:#fff;cursor:pointer;font:inherit;
+}
+.profile-editor-statusbar button{font-size:24px;line-height:1;padding:0 2px;}
+.profile-editor-nav{
+  height:38px;flex:0 0 38px;display:grid;grid-template-columns:44px 1fr 44px;
+  align-items:center;text-align:center;color:#fff;
+  background:linear-gradient(#020303,#151919 45%,#030404);
+  border-top:1px solid #75d9c9;border-bottom:1px solid #75d9c9;
+  font-family:Arial,sans-serif;font-size:16px;
+}
+.profile-editor-nav button{font-size:28px;line-height:1;}
+.profile-editor-workspace{min-height:0;flex:1;display:flex;flex-direction:column;}
+.profile-editor-cover{
+  position:relative;min-height:0;flex:1;background:#fff;overflow:hidden;cursor:pointer;
+  border:0;border-radius:0;padding:0;text-align:left;
+}
+.profile-editor-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.profile-editor-cover-hint{
+  position:absolute;right:10px;bottom:10px;padding:5px 9px;border-radius:99px;
+  background:rgba(0,0,0,.45);color:#fff;font-size:12px;opacity:0;transition:opacity .15s;
+}
+.profile-editor-cover:hover .profile-editor-cover-hint,
+.profile-editor-cover:focus-visible .profile-editor-cover-hint{opacity:1;}
+.profile-editor-panel{
+  position:relative;flex:0 0 48%;min-height:250px;color:#fff;
+  background-color:rgba(69,70,48,.88);
+  background-image:radial-gradient(circle,rgba(255,255,255,.62) 1px,transparent 1.7px),
+    radial-gradient(circle,rgba(255,255,255,.3) 1px,transparent 1.8px);
+  background-size:58px 58px,91px 91px;background-position:10px 9px,38px 44px;
+  border-top:1px solid rgba(255,255,255,.13);
+}
+.profile-editor-avatar{
+  position:absolute;left:10px;top:-68px;width:140px;height:140px;padding:0;
+  border:3px solid #f4d900;border-radius:0;background:#fff;box-shadow:none;cursor:pointer;overflow:hidden;
+}
+.profile-editor-avatar img{width:100%;height:100%;display:block;object-fit:cover;}
+.profile-editor-avatar:focus-visible,.profile-editor-cover:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.profile-editor-name-wrap{
+  position:absolute;left:calc(10px + 140px + 42px);right:10px;top:9px;min-height:54px;
+  display:flex;align-items:center;justify-content:center;
+}
+.profile-editor-name,.profile-editor-status{
+  padding:4px;border:0;background:transparent;color:#fff;cursor:text;
+  font-family:Arial,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+.profile-editor-name{font-size:25px;text-align:center;}
+.profile-editor-status-wrap{
+  position:absolute;top:51%;left:12px;right:12px;display:flex;justify-content:center;align-items:center;
+}
+.profile-editor-status{font-family:'Nanum Myeongjo',serif;font-size:18px;text-align:center;}
+.profile-editor-edit-input{
+  width:min(90%,280px);padding:8px 10px;border:1px solid rgba(255,255,255,.75);
+  border-radius:5px;background:rgba(0,0,0,.35);color:#fff;text-align:center;
+  font:inherit;outline:none;
+}
+.profile-editor-name-wrap .profile-editor-edit-input{font-size:21px;}
+.profile-editor-status-wrap .profile-editor-edit-input{font-family:'Nanum Myeongjo',serif;font-size:16px;}
+.profile-editor-accept{
+  position:absolute;top:68%;left:50%;transform:translateX(-50%);min-width:86px;
+  padding:6px 15px;border:3px solid #fff;border-radius:5px;color:#fff;
+  background:rgba(255,255,255,.08);font-family:Arial,sans-serif;font-size:14px;
+  cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+}
+.profile-editor-accept:active{transform:translateX(-50%) scale(.96);}
+.profile-editor-hidden{display:none!important;}
+@media(max-height:650px){
+  .profile-editor-panel{flex-basis:45%;min-height:215px;}
+  .profile-editor-avatar{width:112px;height:112px;top:-55px;}
+  .profile-editor-name-wrap{left:calc(10px + 112px + 22px);}
 }
 
 /* ========= SETTINGS ========= */
@@ -652,47 +720,39 @@ input[type=range]:focus { outline: none; }
 
   <!-- ========= PANTALLA DE EDITAR PERFIL ========= -->
   <section id="screen-edit-profile" class="screen">
-    <header class="topbar">
-      <button class="icon-btn" onclick="go('main')">←</button>
-      <div class="title" data-i18n="status.edit_title">Editar Perfil</div>
-      <div class="spacer"></div>
+    <div class="profile-editor-statusbar">
+      <span id="profileEditorTime">12:00 PM</span>
+      <button aria-label="Abrir ajustes" onclick="go('settings')">⚙</button>
+    </div>
+    <header class="profile-editor-nav">
+      <button aria-label="Regresar" onclick="go('main')">◀</button>
+      <span>Profile</span>
+      <span></span>
     </header>
-    
-    <div class="scroll edit-profile-scroll">
-      <div class="avatar-preview-container">
-        <img id="editAvatarPreview" class="avatar-preview" src="default-avatar.png">
-        <input type="file" id="fileAvatarEdit" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
-        <button class="btn-primary" onclick="document.getElementById('fileAvatarEdit').click()" style="width:auto; padding:10px 20px;">Cambiar Foto</button>
-      </div>
-
-      <div class="settings-group">
-        <div class="set-row">
-          <span class="ic">👤</span>
-          <span class="tx">Nombre<small>Así te ven los demás</small></span>
+    <div class="profile-editor-workspace">
+      <button class="profile-editor-cover" aria-label="Cambiar banner" onclick="document.getElementById('fileBanner').click()">
+        <img id="profileEditorBanner" alt="Banner del perfil" class="profile-editor-hidden">
+        <span class="profile-editor-cover-hint">Cambiar banner ✎</span>
+      </button>
+      <div class="profile-editor-panel" id="profileEditorPanel">
+        <button class="profile-editor-avatar" aria-label="Cambiar foto de perfil" onclick="document.getElementById('fileAvatarEdit').click()">
+          <img id="editAvatarPreview" src="default-avatar.png" alt="Foto de perfil">
+        </button>
+        <div class="profile-editor-name-wrap">
+          <button id="profileNameDisplay" class="profile-editor-name" onclick="beginProfileFieldEdit('name')">Nombre ✎</button>
+          <input id="profileNameInput" class="profile-editor-edit-input profile-editor-hidden" maxlength="20" aria-label="Nombre" onblur="finishProfileFieldEdit('name')" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" autocomplete="off">
         </div>
-        <div class="set-row">
-          <input id="setName" class="edit" type="text" maxlength="20" placeholder="Tu nombre">
+        <div class="profile-editor-status-wrap">
+          <button id="profileStatusDisplay" class="profile-editor-status" onclick="beginProfileFieldEdit('status')">Escribe algo... ✎</button>
+          <input id="profileStatusInput" class="profile-editor-edit-input profile-editor-hidden" maxlength="60" aria-label="Estado" onblur="finishProfileFieldEdit('status')" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" autocomplete="off">
         </div>
-
-        <div class="set-row">
-          <span class="ic">🖼️</span>
-          <span class="tx">Foto de Banner<small>Fondo de tu perfil</small></span>
-          <input type="file" id="fileBanner" accept="image/*" style="display:none" onchange="uploadBanner(this)">
-          <button class="icon-btn" onclick="document.getElementById('fileBanner').click()" style="width:auto;padding:0 14px;border-radius:20px;font-size:13px">Subir</button>
-        </div>
-
-        <div class="set-row">
-          <span class="ic">💭</span>
-          <span class="tx">Estado<small>¿Qué estás haciendo?</small></span>
-        </div>
-        <div class="set-row">
-          <input id="setStatus" class="edit" type="text" maxlength="60" placeholder="Escribe tu estado...">
-        </div>
-      </div>
-      <div style="padding:0 18px 8px">
-        <button class="save-btn" onclick="saveProfile()">💾 Guardar cambios</button>
+        <button class="profile-editor-accept" onclick="saveProfile()">Aceptar</button>
       </div>
     </div>
+    <input id="setName" type="hidden">
+    <input id="setStatus" type="hidden">
+    <input type="file" id="fileAvatarEdit" accept="image/*" class="profile-editor-hidden" onchange="uploadAvatar(this)">
+    <input type="file" id="fileBanner" accept="image/*" class="profile-editor-hidden" onchange="uploadBanner(this)">
   </section>
 
   <!-- SETTINGS -->
@@ -807,7 +867,8 @@ import {
 // disponibles incluso si una inicialización posterior del módulo falla.
 Object.assign(window, {
   toggleStickerPanel, statusBack, switchSettingsTab, saveProfile,
-  toggleMusic, toggleSfx, changeMusicVolume, changeSfxVolume
+  toggleMusic, toggleSfx, changeMusicVolume, changeSfxVolume,
+  beginProfileFieldEdit, finishProfileFieldEdit
 });
 
 const firebaseConfig = {
@@ -831,6 +892,25 @@ const EMAIL_COLORS = {
   'correo-amigo3@gmail.com': '#6b2d5c'   // Amigo 3
 };
 const DEFAULT_PANEL_COLOR = '#5d5c46'; 
+const PANEL_COLOR_PALETTE = ['#596147','#755b48','#485f66','#704f65','#64527c','#4e6e5d','#7a6048','#50657f'];
+
+function getPanelColor(email, savedColor) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (EMAIL_COLORS[normalizedEmail]) return EMAIL_COLORS[normalizedEmail];
+  if (savedColor && savedColor !== DEFAULT_PANEL_COLOR) return savedColor;
+  if (!normalizedEmail) return savedColor || DEFAULT_PANEL_COLOR;
+  let hash = 0;
+  for (let i = 0; i < normalizedEmail.length; i++) hash = (hash * 31 + normalizedEmail.charCodeAt(i)) >>> 0;
+  return PANEL_COLOR_PALETTE[hash % PANEL_COLOR_PALETTE.length];
+}
+
+function colorWithAlpha(hex, alpha) {
+  const color = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : DEFAULT_PANEL_COLOR;
+  const r = parseInt(color.slice(1, 3), 16);
+  const g = parseInt(color.slice(3, 5), 16);
+  const b = parseInt(color.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
 
 // ========= DICCIONARIO DE TRADUCCIONES =========
 const TRANSLATIONS = {
@@ -1242,7 +1322,7 @@ async function doAuth(){
       registering = true;
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       
-      const assignedColor = EMAIL_COLORS[email] || DEFAULT_PANEL_COLOR;
+      const assignedColor = getPanelColor(email);
 
       const profile = { 
         name, email, color: pickColor(), avatarUrl: null, bannerUrl: null, 
@@ -1750,27 +1830,50 @@ function renderStatus(uid){
     }
   }
   
-  if (panel) {
-    let assignedColor = DEFAULT_PANEL_COLOR;
-    if (u.email && EMAIL_COLORS[u.email]) {
-      assignedColor = EMAIL_COLORS[u.email];
-    } else if (u.panelColor) {
-      assignedColor = u.panelColor;
-    }
-    
-    let r = parseInt(assignedColor.slice(1, 3), 16);
-    let g = parseInt(assignedColor.slice(3, 5), 16);
-    let b = parseInt(assignedColor.slice(5, 7), 16);
-    panel.style.backgroundColor = `rgba(${r}, ${g}, ${b}, 0.3)`; 
-  }
+  if (panel) panel.style.backgroundColor = colorWithAlpha(getPanelColor(u.email, u.panelColor), 0.3);
 }
 function statusBack(){ go(state.previousScreen || 'main'); }
 
 function renderEditProfile(){
   if(!state.profile) return;
+  const name = state.profile.name || '';
+  const status = state.profile.status || '';
   if($('editAvatarPreview')) $('editAvatarPreview').src = state.profile.avatarUrl || DEFAULT_AVATAR;
-  if($('setName')) $('setName').value = state.profile.name || '';
-  if($('setStatus')) $('setStatus').value = state.profile.status || '';
+  if($('profileEditorBanner')) {
+    $('profileEditorBanner').src = state.profile.bannerUrl || '';
+    $('profileEditorBanner').classList.toggle('profile-editor-hidden', !state.profile.bannerUrl);
+  }
+  if($('setName')) $('setName').value = name;
+  if($('setStatus')) $('setStatus').value = status;
+  if($('profileNameInput')) $('profileNameInput').value = name;
+  if($('profileStatusInput')) $('profileStatusInput').value = status;
+  if($('profileNameDisplay')) $('profileNameDisplay').textContent = name || 'Nombre ✎';
+  if($('profileStatusDisplay')) $('profileStatusDisplay').textContent = status || 'Escribe algo... ✎';
+  if($('profileEditorPanel')) $('profileEditorPanel').style.backgroundColor = colorWithAlpha(getPanelColor(state.profile.email, state.profile.panelColor), 0.88);
+  if($('profileEditorTime')) $('profileEditorTime').textContent = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' }).replace(' ', '');
+}
+
+function beginProfileFieldEdit(field){
+  const display = $(field === 'name' ? 'profileNameDisplay' : 'profileStatusDisplay');
+  const input = $(field === 'name' ? 'profileNameInput' : 'profileStatusInput');
+  if(!display || !input) return;
+  input.value = field === 'name' ? ($('setName')?.value || '') : ($('setStatus')?.value || '');
+  display.classList.add('profile-editor-hidden');
+  input.classList.remove('profile-editor-hidden');
+  input.focus();
+  input.select();
+}
+
+function finishProfileFieldEdit(field){
+  const display = $(field === 'name' ? 'profileNameDisplay' : 'profileStatusDisplay');
+  const input = $(field === 'name' ? 'profileNameInput' : 'profileStatusInput');
+  const hidden = $(field === 'name' ? 'setName' : 'setStatus');
+  if(!display || !input || !hidden) return;
+  const value = input.value.trim();
+  hidden.value = value;
+  display.textContent = value || (field === 'name' ? 'Nombre ✎' : 'Escribe algo... ✎');
+  input.classList.add('profile-editor-hidden');
+  display.classList.remove('profile-editor-hidden');
 }
 
 function setCallTab(tab){ state.callTab = tab; $('tabHistory').classList.toggle('active', tab === 'history'); $('tabContacts').classList.toggle('active', tab === 'contacts'); renderCalls(); }
@@ -1930,7 +2033,7 @@ window.uploadAvatar = (input) => {
   compressImage(file, (base64) => {
     state.profile.avatarUrl = base64;
     if($('editAvatarPreview')) $('editAvatarPreview').src = base64;
-    alert('Foto lista. Pulsa "Guardar cambios" para aplicarla.');
+    alert('Foto lista. Pulsa "Aceptar" para guardar los cambios.');
   }, 200);
 };
 
@@ -1938,13 +2041,19 @@ window.uploadBanner = (input) => {
   const file = input.files[0]; if(!file) return;
   compressBanner(file, (base64) => {
     state.profile.bannerUrl = base64;
-    alert('Banner listo. Pulsa "Guardar cambios" para aplicarlo.');
+    if($('profileEditorBanner')) {
+      $('profileEditorBanner').src = base64;
+      $('profileEditorBanner').classList.remove('profile-editor-hidden');
+    }
+    alert('Banner listo. Pulsa "Aceptar" para guardar los cambios.');
   });
   input.value = '';
 };
 
 async function saveProfile() {
   if(!state.user) return;
+  if($('profileNameInput') && !$('profileNameInput').classList.contains('profile-editor-hidden')) finishProfileFieldEdit('name');
+  if($('profileStatusInput') && !$('profileStatusInput').classList.contains('profile-editor-hidden')) finishProfileFieldEdit('status');
   const name = $('setName').value.trim(); const status = $('setStatus').value.trim();
   if(!name){ alert('El nombre no puede estar vacío.'); return; }
   const updates = {
@@ -1952,7 +2061,7 @@ async function saveProfile() {
     status: status || 'Sin estado',
     avatarUrl: state.profile.avatarUrl || null,
     bannerUrl: state.profile.bannerUrl || null,
-    panelColor: state.profile.panelColor, 
+    panelColor: getPanelColor(state.profile.email, state.profile.panelColor),
     lastSeen: Date.now()
   };
   try {
