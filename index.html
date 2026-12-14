@@ -805,7 +805,10 @@ import {
 
 // Estos manejadores se usan desde atributos onclick del HTML. Así quedan
 // disponibles incluso si una inicialización posterior del módulo falla.
-Object.assign(window, { toggleStickerPanel, statusBack, switchSettingsTab, saveProfile });
+Object.assign(window, {
+  toggleStickerPanel, statusBack, switchSettingsTab, saveProfile,
+  toggleMusic, toggleSfx, changeMusicVolume, changeSfxVolume
+});
 
 const firebaseConfig = {
   apiKey: "AIzaSyAi_Do4V3O2Pffy_N7uyrCcowtCZ93W-_4",
@@ -2061,8 +2064,6 @@ window.setCallTab = setCallTab;
 window.startCall = startCall; 
 window.endCall = endCall; 
 window.callFromChat = callFromChat;
-window.callFromStatus = callFromStatus; 
-window.chatFromStatus = chatFromStatus; 
 window.statusBack = statusBack;
 window.logout = logout; 
 window.toggleStickerPanel = toggleStickerPanel; 
