@@ -221,6 +221,8 @@ body{
   line-height:1.12;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #333;overflow-wrap:anywhere;
 }
 .home-greeting-copy span{display:block;width:100%;}
+.home-greeting-audio{width:27px;height:34px;flex:0 0 27px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;}
+.home-greeting-audio svg{width:22px;height:22px;display:block;}
 
 /* ========= CHAT ========= */
 .chat-head{display:flex;align-items:center;gap:11px;flex:1;min-width:0;}
@@ -727,6 +729,10 @@ input[type=range]:focus { outline: none; }
       <div class="home-greeting" role="status" aria-label="Bienvenida a RFA">
         <img class="home-greeting-chibi" id="homeGreetingChibi" src="assets/home-greetings/blonde.png" alt="Chibi de bienvenida">
         <div class="home-greeting-copy"><span id="homeGreetingKo">RFA에 오신 것을 환영합니다!</span><span id="homeGreetingEs">¡Te damos la bienvenida a RFA!</span></div>
+        <button class="home-greeting-audio" id="homeGreetingAudioButton" type="button" aria-label="Reproducir saludo en coreano" title="Reproducir saludo en coreano" onclick="playHomeGreetingAudio()" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z" fill="currentColor"/><path d="M15 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <audio id="homeGreetingAudio" preload="auto" hidden></audio>
       </div>
     </div>
   </section>
@@ -1534,6 +1540,7 @@ function startApp(){
   setHomeGreetingCharacter();
   animateHomeChatTitle();
   go('main');
+  playHomeGreetingAudio();
   subscribeUsers();
   subscribeGroup();
   subscribePresence();
@@ -1642,9 +1649,9 @@ const HOME_MEMBER_ICON_BY_EMAIL = {
 };
 const HOME_GREETING_CHARACTERS = [
   { key:'blonde', label:'Chibi rubio', src:'assets/home-greetings/blonde.png', ko:'RFA에 오신 것을 환영합니다!', es:'¡Te damos la bienvenida a la RFA!' },
-  { key:'white-hair', label:'Chibi de cabello blanco', src:'assets/home-greetings/white-hair.png', ko:'말하고 싶지 않아요...', es:'No tengo ganas de hablar...' },
-  { key:'brown-hair', label:'Chibi castaño', src:'assets/home-greetings/brown-hair.png', ko:'도움을 드릴 수 있어서 기쁩니다!', es:'¡Encantada de poder ayudarte!' },
-  { key:'dark-hair', label:'Chibi de cabello azul oscuro', src:'assets/home-greetings/dark-hair.png', ko:'안녕하세요! 어라? 아직 이른 시간인가...? 아...', es:'¡Buenas noches! ¿eh? ¿Qué aun es temprano...? Ahh...' }
+  { key:'white-hair', label:'Chibi de cabello blanco', src:'assets/home-greetings/white-hair.png', ko:'말하고 싶지 않아요...', es:'No tengo ganas de hablar...', audio:'assets/home-greetings/audio/jumin_1am_2.mp3' },
+  { key:'brown-hair', label:'Chibi castaño', src:'assets/home-greetings/brown-hair.png', ko:'도움을 드릴 수 있어서 기쁩니다!', es:'¡Encantada de poder ayudarte!', audio:'assets/home-greetings/audio/cardia.mp3' },
+  { key:'dark-hair', label:'Chibi de cabello azul oscuro', src:'assets/home-greetings/dark-hair.png', ko:'안녕하세요! 어라? 아직 이른 시간인가...? 아...', es:'¡Buenas noches! ¿eh? ¿Qué aun es temprano...? Ahh...', audio:'assets/home-greetings/audio/yoosung_1am.mp3' }
 ];
 let homeGreetingCharacter = null;
 
@@ -1660,6 +1667,25 @@ function setHomeGreetingCharacter(){
   const spanish = $('homeGreetingEs');
   if(korean) korean.textContent = homeGreetingCharacter.ko;
   if(spanish) spanish.textContent = homeGreetingCharacter.es;
+  const audio = $('homeGreetingAudio');
+  const audioButton = $('homeGreetingAudioButton');
+  if(audio){
+    audio.pause();
+    audio.removeAttribute('src');
+    if(homeGreetingCharacter.audio) audio.src = homeGreetingCharacter.audio;
+    audio.load();
+  }
+  if(audioButton) audioButton.hidden = !homeGreetingCharacter.audio;
+}
+
+function playHomeGreetingAudio(){
+  const audio = $('homeGreetingAudio');
+  if(!audio || !audio.src) return;
+  audio.currentTime = 0;
+  const playback = audio.play();
+  if(playback && typeof playback.catch === 'function') playback.catch(error => {
+    if(error.name !== 'NotAllowedError') console.warn('No se pudo reproducir el saludo:', error);
+  });
 }
 
 function animateHomeChatTitle(){
@@ -2617,6 +2643,7 @@ window.changeSfxVolume = changeSfxVolume;
 window.changeLanguage = changeLanguage;
 window.handleUserClick = handleUserClick;
 window.saveProfile = saveProfile;
+window.playHomeGreetingAudio = playHomeGreetingAudio;
 window.uploadAvatar = uploadAvatar;
 window.uploadBanner = uploadBanner;
 </script>
