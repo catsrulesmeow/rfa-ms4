@@ -174,11 +174,11 @@ body{
 }
 .story-row{
   position:absolute;top:73px;left:0;right:0;display:flex;justify-content:center;align-items:center;
-  gap:12px;padding:0 10px;overflow-x:auto;scrollbar-width:none;
+  gap:10px;padding:0 10px;overflow-x:auto;scrollbar-width:none;
 }
 .story-row::-webkit-scrollbar{display:none;}
-.home-member{width:44px;height:58px;flex:0 0 44px;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;overflow:hidden;}
-.home-member img{display:block;width:100%;height:100%;object-fit:cover;}
+.home-member{box-sizing:border-box;width:42px;height:56px;flex:0 0 42px;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;overflow:hidden;}
+.home-member img{display:block;width:42px;height:56px;object-fit:cover;object-position:center;}
 .home-member:active{transform:scale(.94);}
 .home-orb{
   position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -203,25 +203,30 @@ body{
 .home-chatroom::after{inset:19px;border:1px solid rgba(255,255,255,.75);}
 .home-chat-curve{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);z-index:1;overflow:visible;pointer-events:none;}
 .home-chat-curve text{fill:#fff;font-family:'Nanum Gothic',sans-serif;font-size:10px;letter-spacing:.4px;}
+.home-chat-curve tspan{opacity:0;animation:home-title-letter .04s steps(1,end) forwards;}
+@keyframes home-title-letter{to{opacity:1;}}
+@media(prefers-reduced-motion:reduce){.home-chat-curve tspan{opacity:1;animation:none;}}
 .home-chat-bubbles{position:relative;width:100px;height:67px;z-index:2;margin-top:17px;}
 .home-chat-bubbles svg{width:100%;height:100%;display:block;}
 .home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
 .home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:3;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
 .home-greeting{
-  position:absolute;left:10px;right:10px;bottom:8px;height:76px;display:flex;align-items:flex-end;gap:0;
+  position:absolute;left:10px;right:10px;bottom:8px;height:90px;display:flex;align-items:flex-end;gap:0;
   padding:0;background:transparent;
 }
-.home-greeting-chibi{width:62px;height:62px;flex:0 0 62px;object-fit:cover;border-radius:9px;}
-.home-greeting-bubbles{position:relative;width:min(225px,calc(100vw - 92px));height:76px;flex:0 1 225px;overflow:hidden;}
+.home-greeting-chibi{display:block;width:62px;height:62px;flex:0 0 62px;object-fit:contain;object-position:center bottom;border-radius:0;}
+.home-greeting-bubbles{position:relative;width:min(225px,calc(100vw - 92px));height:90px;flex:0 1 225px;overflow:hidden;}
 .home-greeting-frame{position:absolute;width:474px;height:283px;max-width:none;left:0;top:-183px;pointer-events:none;}
 .home-greeting-copy{position:absolute;font-family:'Nanum Gothic',sans-serif;font-weight:400;line-height:1.14;overflow:hidden;}
-.home-greeting-ko{left:29px;top:29px;width:77px;height:42px;color:#fff;font-size:7.5px;display:flex;align-items:center;justify-content:center;text-align:center;}
-.home-greeting-es{left:126px;top:17px;width:83px;height:52px;color:#222;font-size:7px;display:flex;align-items:center;justify-content:center;text-align:center;}
+.home-greeting-ko{left:29px;top:25px;width:77px;height:58px;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;text-align:center;}
+.home-greeting-es{left:126px;top:8px;width:83px;height:72px;color:#222;font-size:7.5px;display:flex;align-items:center;justify-content:center;text-align:center;}
 @media(max-width:340px){
   .home-greeting{left:4px;right:4px;}
   .home-greeting-chibi{width:54px;height:54px;flex-basis:54px;}
   .home-greeting-bubbles{width:calc(100vw - 70px);}
-  .home-greeting-frame{transform:scale(.92);transform-origin:top left;}
+  .home-greeting-frame{transform:scale(.88);transform-origin:top left;}
+  .home-greeting-ko{left:24px;width:70px;}
+  .home-greeting-es{left:111px;width:74px;}
 }
 
 /* ========= CHAT ========= */
@@ -720,14 +725,14 @@ input[type=range]:focus { outline: none; }
       </button>
 
       <button class="home-orb home-chatroom" type="button" aria-label="Chat grupal" onclick="openGroupChat()">
-        <svg class="home-chat-curve" viewBox="0 0 182 182" aria-hidden="true"><defs><path id="homeChatCurve" d="M 20,99 A 71,71 0 0,1 162,99"/></defs><text><textPath href="#homeChatCurve" startOffset="50%" text-anchor="middle">Rika's Fundraising Association</textPath></text></svg>
+        <svg class="home-chat-curve" viewBox="0 0 182 182" aria-hidden="true"><defs><path id="homeChatCurve" d="M 20,99 A 71,71 0 0,1 162,99"/></defs><text><textPath id="homeChatTitle" href="#homeChatCurve" startOffset="50%" text-anchor="middle" textLength="165" lengthAdjust="spacingAndGlyphs"></textPath></text></svg>
         <span class="home-chat-bubbles"><svg viewBox="0 0 100 67" aria-hidden="true"><path d="M5 8a7 7 0 0 1 7-7h48a7 7 0 0 1 7 7v23a7 7 0 0 1-7 7H32L17 49v-11h-5a7 7 0 0 1-7-7Z" fill="#fff"/><circle cx="23" cy="20" r="3.8" fill="#272727"/><circle cx="39" cy="20" r="3.8" fill="#272727"/><path d="M37 29a6 6 0 0 1 6-6h43a6 6 0 0 1 6 6v21a6 6 0 0 1-6 6h-5v9L66 56H43a6 6 0 0 1-6-6Z" fill="#fff"/><circle cx="53" cy="39" r="3.4" fill="#272727"/><circle cx="67" cy="39" r="3.4" fill="#272727"/><circle cx="81" cy="39" r="3.4" fill="#272727"/></svg></span>
         <span class="home-orb-label">CHATROOM</span>
         <span class="badge" id="groupBadge" style="display:none">0</span>
       </button>
 
       <div class="home-greeting" role="status" aria-label="Bienvenida a RFA">
-        <img class="home-greeting-chibi" id="homeGreetingChibi" src="assets/home-greetings/blonde.jpg" alt="Chibi de bienvenida">
+        <img class="home-greeting-chibi" id="homeGreetingChibi" src="assets/home-greetings/blonde.png" alt="Chibi de bienvenida">
         <div class="home-greeting-bubbles">
           <img class="home-greeting-frame" src="assets/home-greetings/greeting-frame.png" alt="">
           <span class="home-greeting-copy home-greeting-ko" id="homeGreetingKo">RFA에 오신 것을 환영합니다!</span>
@@ -1538,6 +1543,7 @@ function startApp(){
   if(appStarted) return;
   appStarted = true;
   setHomeGreetingCharacter();
+  animateHomeChatTitle();
   go('main');
   subscribeUsers();
   subscribeGroup();
@@ -1646,10 +1652,10 @@ const HOME_MEMBER_ICON_BY_EMAIL = {
   'k0pas4@rfa.com': 'dark-hair'
 };
 const HOME_GREETING_CHARACTERS = [
-  { key:'blonde', label:'Chibi rubio', src:'assets/home-greetings/blonde.jpg' },
-  { key:'white-hair', label:'Chibi de cabello blanco', src:'assets/home-greetings/white-hair.jpg' },
-  { key:'brown-hair', label:'Chibi castaño', src:'assets/home-greetings/brown-hair.jpg' },
-  { key:'dark-hair', label:'Chibi de cabello oscuro', src:'assets/home-greetings/dark-hair.jpg' }
+  { key:'blonde', label:'Chibi rubio', src:'assets/home-greetings/blonde.png' },
+  { key:'white-hair', label:'Chibi de cabello blanco', src:'assets/home-greetings/white-hair.png' },
+  { key:'brown-hair', label:'Chibi castaño', src:'assets/home-greetings/brown-hair.png' },
+  { key:'dark-hair', label:'Chibi de cabello oscuro', src:'assets/home-greetings/dark-hair.png' }
 ];
 let homeGreetingCharacter = null;
 
@@ -1661,6 +1667,18 @@ function setHomeGreetingCharacter(){
   try { localStorage.setItem('rfa_last_home_greeting', homeGreetingCharacter.key); } catch(e) {}
   const portrait = $('homeGreetingChibi');
   if(portrait){ portrait.src = homeGreetingCharacter.src; portrait.alt = homeGreetingCharacter.label; }
+}
+
+function animateHomeChatTitle(){
+  const title = $('homeChatTitle');
+  if(!title) return;
+  title.replaceChildren();
+  Array.from("Rika's Fundraising Association").forEach((character,index) => {
+    const letter = document.createElementNS('http://www.w3.org/2000/svg','tspan');
+    letter.textContent = character === ' ' ? '\u00a0' : character;
+    letter.style.animationDelay = `${index * 0.045}s`;
+    title.appendChild(letter);
+  });
 }
 
 function getHomeMemberIcon(user, index) {
