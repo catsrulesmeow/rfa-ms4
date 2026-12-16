@@ -1699,6 +1699,20 @@ function chatBack(){
 }
 
 const MESSAGE_FONT_CLASSES = new Set(['times', 'myeongjo', 'pen-script', 'hanna']);
+const MESSAGE_FONT_CODES = { times: 1, myeongjo: 2, 'pen-script': 3, hanna: 4 };
+
+function encodeMessageText(text, font) {
+  const code = MESSAGE_FONT_CODES[font];
+  return code ? `\u2063${'\u200B'.repeat(code)}\u2063${text}` : text;
+}
+
+function decodeMessageText(value) {
+  const text = String(value || '');
+  const match = text.match(/^\u2063([\u200B]{1,4})\u2063/);
+  if(!match) return { text, font: 'nanum-gothic' };
+  const font = Object.keys(MESSAGE_FONT_CODES).find(key => MESSAGE_FONT_CODES[key] === match[1].length) || 'nanum-gothic';
+  return { text: text.slice(match[0].length), font };
+}
 
 function renderMessages(msgs){
   const box = $('msgList'); if(!box) return;
@@ -1728,8 +1742,9 @@ function renderMessages(msgs){
       content = `<div class="bubble sticker-bubble"><button type="button" class="photo-preview-trigger" aria-label="${photoLabel}"><img class="photo-img" src="${esc(m.text || '')}" alt=""></button></div>`;
     }
     else {
-      const messageFont = MESSAGE_FONT_CLASSES.has(m.font) ? ` font-${m.font}` : '';
-      content = `<div class="bubble ${mine ? 'mine' : ''}${messageFont}">${esc(m.text || '')}</div>`;
+      const decoded = decodeMessageText(m.text);
+      const messageFont = MESSAGE_FONT_CLASSES.has(decoded.font) ? ` font-${decoded.font}` : '';
+      content = `<div class="bubble ${mine ? 'mine' : ''}${messageFont}">${esc(decoded.text)}</div>`;
     }
     if(mine){
       html += `<div class="msg-row mine${gap}"><div class="msg-col">${content}<div class="msg-time">${fmtTime(m.createdAt)}</div></div></div>`;
@@ -1798,7 +1813,7 @@ async function sendMessage(){
   try {
     await addDoc(collection(db, 'chats', state.currentChat, 'messages'), {
       senderId: state.user.uid, senderName: state.profile.name, senderAvatarUrl: state.profile.avatarUrl || null,
-      senderColor: state.profile.color, text: text, type: 'text', font: font, createdAt: Date.now()
+      senderColor: state.profile.color, text: encodeMessageText(text, font), type: 'text', createdAt: Date.now()
     });
     if($('messageFont')) $('messageFont').value = 'nanum-gothic';
     closeStickerPanel();
