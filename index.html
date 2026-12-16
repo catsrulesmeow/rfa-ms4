@@ -796,6 +796,7 @@ input[type=range]:focus { outline: none; }
               <span class="slider"></span>
             </label>
           </div>
+          <p id="pushSetupHint" style="margin:0;padding:0 16px 14px;color:var(--muted);font-size:12px;line-height:1.45"></p>
         </div>
 
         <div class="section-label" data-i18n="settings.account">Cuenta</div>
@@ -878,6 +879,10 @@ const firebaseConfig = {
   messagingSenderId: "190984946484",
   appId: "1:190984946484:web:8935a13a796dbcf5d79b61"
 };
+
+// La clave pública VAPID se genera una vez y se copia aquí. La clave privada
+// correspondiente solo debe guardarse como secreto del workflow de GitHub.
+const PUSH_VAPID_PUBLIC_KEY = 'BBXbilN8kCpYGvFZcAaA_QLAcV3L-aerg1gMEsNUC3yewutQUsE5xTe501nfAHHc2ICkHtp4CZJx73FmmE11ZzU';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -1137,8 +1142,8 @@ const state = {
   statusUser:null, previousScreen:'main', callTab:'history',
   calls:[], unread:{}, 
   settings: {
-    notifGroup: localStorage.getItem('aurora_notif_group') !== 'false',
-    notifPrivate: localStorage.getItem('aurora_notif_private') !== 'false',
+    notifGroup: localStorage.getItem('aurora_notif_group') === 'true',
+    notifPrivate: localStorage.getItem('aurora_notif_private') === 'true',
     music: localStorage.getItem('aurora_music') !== 'false',
     sound: localStorage.getItem('aurora_sound') !== 'false',
     musicVolume: parseFloat(localStorage.getItem('aurora_music_vol') || '0.35'),
@@ -1313,7 +1318,12 @@ onAuthStateChanged(auth, async (user) => {
     state.user = user;
     try {
       const pd = await getDoc(doc(db, 'users', user.uid));
-      if(pd.exists()) state.profile = pd.data();
+      if(pd.exists()) {
+        state.profile = pd.data();
+        const pushPrefs = state.profile.notificationSettings || {};
+        state.settings.notifGroup = pushPrefs.group === true;
+        state.settings.notifPrivate = pushPrefs.private === true;
+      }
     } catch(e){ console.error('Profile load error', e); }
     bootTarget = 'main';
   } else {
@@ -1459,14 +1469,11 @@ function subscribeGroup(){
       if(newFromOthers > 0){
         state.unread.group = (state.unread.group || 0) + newFromOthers;
         if(state.settings.sound && !state.settings.dnd) beep();
-        const changes = snap.docChanges().filter(c => c.type === 'added');
-        const lastChange = changes[changes.length - 1];
-        if(lastChange){
-          const m = lastChange.doc.data();
-          if(m.senderId !== state.user.uid && m.type !== 'system' && state.currentChat !== 'group' && state.settings.notifGroup){
-            const bodyText = m.type === 'sticker' ? 'Sticker' : (m.type === 'photo' ? 'Photo' : m.text);
-            showNotification(`${m.senderName}`, bodyText, () => openGroupChat());
-          }
+        const added = snap.docChanges().filter(change => change.type === 'added');
+        const latest = added[added.length - 1]?.doc.data();
+        if(latest && latest.senderId !== state.user.uid && latest.type !== 'system' && state.settings.notifGroup){
+          const body = latest.type === 'sticker' ? 'Sticker' : (latest.type === 'photo' ? 'Foto' : latest.text);
+          showNotification(latest.senderName || 'Aurora Messenger', body, () => openGroupChat());
         }
       }
       if(!snap.empty){
@@ -2000,16 +2007,76 @@ function renderSettings(){
   if($('rangeMusic')) $('rangeMusic').value = state.settings.musicVolume;
   if($('tgSound')) $('tgSound').checked = state.settings.sound; 
   if($('rangeSfx')) $('rangeSfx').value = state.settings.sfxVolume;
+  renderPushSetupHint();
 }
 
-function toggleNotifGroup(enabled) {
-  state.settings.notifGroup = enabled;
-  localStorage.setItem('aurora_notif_group', enabled);
+function renderPushSetupHint(message) {
+  const hint = $('pushSetupHint');
+  if(!hint) return;
+  if(message) { hint.textContent = message; return; }
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isStandalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+  hint.textContent = isIOS && !isStandalone
+    ? 'En iPhone/iPad agrega Aurora a la pantalla de inicio y abre el icono para recibir notificaciones (iOS/iPadOS 16.4 o posterior).'
+    : 'Notificaciones push: revisa PUSH_SETUP.md para completar la configuración gratuita.';
 }
 
-function toggleNotifPrivate(enabled) {
-  state.settings.notifPrivate = enabled;
-  localStorage.setItem('aurora_notif_private', enabled);
+function decodeVapidKey(value) {
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64 + '='.repeat((4 - base64.length % 4) % 4));
+  return Uint8Array.from(raw, char => char.charCodeAt(0));
+}
+
+async function persistNotificationPreference(kind, enabled) {
+  if(!state.user) throw new Error('Inicia sesión para configurar notificaciones.');
+  if(enabled) {
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isStandalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+    if(isIOS && !isStandalone) throw new Error('En iPhone agrega Aurora a la pantalla de inicio y ábrela desde ese icono. Requiere iOS/iPadOS 16.4 o posterior.');
+    if(!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+      throw new Error('Este navegador no admite Web Push en esta forma de uso.');
+    }
+    if(!PUSH_VAPID_PUBLIC_KEY) throw new Error('Falta configurar la clave pública VAPID. Sigue PUSH_SETUP.md.');
+
+    let permission = Notification.permission;
+    if(permission === 'default') permission = await Notification.requestPermission();
+    if(permission !== 'granted') throw new Error('No se concedió permiso para mostrar notificaciones.');
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+    if(!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: decodeVapidKey(PUSH_VAPID_PUBLIC_KEY)
+      });
+    }
+    const raw = subscription.toJSON();
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw.endpoint));
+    const subscriptionId = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    await setDoc(doc(db, 'users', state.user.uid, 'pushSubscriptions', subscriptionId), {
+      subscription: raw,
+      updatedAt: Date.now()
+    });
+  }
+
+  await updateDoc(doc(db, 'users', state.user.uid), { [`notificationSettings.${kind}`]: enabled });
+  const settingKey = kind === 'group' ? 'notifGroup' : 'notifPrivate';
+  state.settings[settingKey] = enabled;
+  state.profile = {
+    ...state.profile,
+    notificationSettings: { ...(state.profile.notificationSettings || {}), [kind]: enabled }
+  };
+  localStorage.setItem(`aurora_notif_${kind}`, String(enabled));
+  renderPushSetupHint(enabled ? 'Preferencia guardada y permiso activado en este dispositivo.' : 'Preferencia guardada.');
+}
+
+async function toggleNotifGroup(enabled) {
+  try { await persistNotificationPreference('group', enabled); }
+  catch(error) { $('tgNotifGroup').checked = !enabled; renderPushSetupHint(error.message); }
+}
+
+async function toggleNotifPrivate(enabled) {
+  try { await persistNotificationPreference('private', enabled); }
+  catch(error) { $('tgNotifPrivate').checked = !enabled; renderPushSetupHint(error.message); }
 }
 
 function compressImage(file, callback, maxSize = 200) {
@@ -2124,55 +2191,53 @@ function beep(freq = 880){
   } catch(e){}
 }
 
-async function requestNotifPermission(){
-  if(!('Notification' in window)) return false;
-  if(Notification.permission === 'granted') return true;
-  if(Notification.permission === 'denied') return false;
-  try { return (await Notification.requestPermission()) === 'granted'; } catch(e){ return false; }
-}
-
-async function showNotification(title, body, onClick){
+async function showNotification(title, body, onClick) {
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
-  if(!state.settings.notifGroup && !state.settings.notifPrivate) return; 
-  if(state.settings.dnd) return;
-  if(document.visibilityState === 'visible' && state.currentChat) return;
-
+  if(document.visibilityState !== 'visible' || state.currentChat || state.settings.dnd) return;
   try {
-    const iconSvg = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="%23E8B84B"/><text x="50" y="68" font-size="56" text-anchor="middle" fill="white">✦</text></svg>';
-    const swReg = await navigator.serviceWorker.getRegistration();
-    if(swReg){
-      await swReg.showNotification(title, {
-        body: body, icon: iconSvg, badge: iconSvg, tag: 'aurora-msg', renotify: true,
-        silent: !state.settings.sound, requireInteraction: true, priority: 'high', channelId: 'aurora-messages'
+    const registration = await navigator.serviceWorker.getRegistration();
+    if(registration) {
+      await registration.showNotification(title, {
+        body: String(body || 'Tienes un mensaje nuevo.').slice(0, 140),
+        icon: new URL('icon-512.png', location.href).href,
+        badge: new URL('apple-touch-icon.png', location.href).href,
+        tag: 'aurora-foreground-message',
+        data: { url: new URL('./', location.href).href }
       });
     } else {
-      const n = new Notification(title, { body: body, icon: iconSvg, tag: 'aurora-msg' });
-      n.onclick = () => { window.focus(); if(onClick) onClick(); n.close(); };
+      const notification = new Notification(title, { body: String(body || 'Tienes un mensaje nuevo.').slice(0, 140) });
+      notification.onclick = () => { window.focus(); if(onClick) onClick(); notification.close(); };
     }
-  } catch(e){}
+  } catch(error) {
+    console.warn('No se pudo mostrar la notificación:', error);
+  }
 }
 
-function subscribePrivateNotifications(){
-  if(state.notifUnsubs) state.notifUnsubs.forEach(u => u());
-  state.notifUnsubs = []; if(!state.user) return;
-  const others = Object.keys(state.allUsers);
-  others.forEach(uid => {
-    const chatId = 'private_' + [state.user.uid, uid].sort().join('_');
-    const unsub = onSnapshot(query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'desc'), limit(1)),
-      (snap) => {
-        if(snap.empty) return; const m = snap.docs[0].data();
-        if(m.senderId === state.user.uid || m.type === 'system' || state.currentChat === chatId) return;
-        if(m.createdAt < Date.now() - 15000) return;
-        if(!state.settings.notifPrivate || state.settings.dnd) return;
+function subscribePrivateNotifications() {
+  if(state.notifUnsubs) state.notifUnsubs.forEach(unsubscribe => unsubscribe());
+  state.notifUnsubs = [];
+  if(!state.user) return;
 
-        const u = state.allUsers[uid]; if(!u) return;
-        const bodyText = m.type === 'sticker' ? 'Sticker' : (m.type === 'photo' ? 'Photo' : m.text);
-        showNotification(`${u.name}`, bodyText,
-          () => { state.privateOtherUid = uid; state.chatOrigin = 'screen-private'; openChat(chatId, u.name, '👤', u.color, u.status || 'En línea'); }
-        );
+  Object.keys(state.allUsers).forEach(uid => {
+    const chatId = 'private_' + [state.user.uid, uid].sort().join('_');
+    const unsubscribe = onSnapshot(
+      query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'desc'), limit(1)),
+      snap => {
+        if(snap.empty) return;
+        const message = snap.docs[0].data();
+        if(message.senderId === state.user.uid || message.type === 'system' || state.currentChat === chatId) return;
+        if(Date.now() - message.createdAt > 15000 || !state.settings.notifPrivate || state.settings.dnd) return;
+        const otherUser = state.allUsers[uid];
+        if(!otherUser) return;
+        const body = message.type === 'sticker' ? 'Sticker' : (message.type === 'photo' ? 'Foto' : message.text);
+        showNotification(otherUser.name, body, () => {
+          state.privateOtherUid = uid;
+          state.chatOrigin = 'screen-private';
+          openChat(chatId, otherUser.name, '👤', otherUser.color, otherUser.status || 'En línea');
+        });
       }
     );
-    state.notifUnsubs.push(unsub);
+    state.notifUnsubs.push(unsubscribe);
   });
 }
 
