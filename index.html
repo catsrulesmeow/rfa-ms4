@@ -271,8 +271,9 @@ body{
 }
 .message-style-btn{width:36px;height:44px;flex:0 0 36px;font-size:13px;font-weight:800;padding:0;}
 .sticker-compose-btn{width:36px;height:44px;flex:0 0 36px;font-size:19px;padding:0;}
-.photo-compose-btn{width:36px;height:44px;flex:0 0 36px;font-size:19px;padding:0;}
-.kaomoji-compose-btn{width:36px;height:44px;flex:0 0 36px;font-size:20px;padding:0;}
+.photo-compose-btn{width:36px;height:44px;flex:0 0 36px;padding:0;}
+.kaomoji-compose-btn{width:36px;height:44px;flex:0 0 36px;padding:0;}
+.chat-compose-icon{display:block;width:30px;height:30px;object-fit:contain;}
 .chat-tool-btn{width:36px;height:36px;flex:0 0 36px;font-size:18px;border-radius:4px!important;background:var(--bg2)!important;color:var(--text)!important;}
 .message-style-panel{display:none;padding:12px 14px;background:var(--card);border-top:1.5px solid var(--border);gap:12px;align-items:center;flex-wrap:wrap;}
 .message-style-panel.active{display:flex;}
@@ -764,9 +765,9 @@ input[type=range]:focus { outline: none; }
 
     <div class="chat-input-bar">
       <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">
-      <button class="icon-btn photo-compose-btn" id="btnPhoto" type="button" aria-label="Enviar foto" onclick="document.getElementById('photoInput').click()" style="display:none">📷</button>
-      <button class="icon-btn sticker-compose-btn" id="btnSticker" type="button" aria-label="Abrir stickers" onclick="toggleStickerPanel()" style="display:none">🎨</button>
-      <button class="icon-btn kaomoji-compose-btn" id="btnKaomoji" type="button" aria-label="Abrir kaomojis" data-i18n-aria-label="chat.kaomoji_title" aria-expanded="false" onclick="toggleKaomojiPanel()">☺</button>
+      <button class="icon-btn photo-compose-btn" id="btnPhoto" type="button" aria-label="Enviar foto" onclick="document.getElementById('photoInput').click()" style="display:none"><img class="chat-compose-icon" src="assets/camera-icon.png" alt=""></button>
+      <button class="icon-btn sticker-compose-btn" id="btnSticker" type="button" aria-label="Abrir stickers" onclick="toggleStickerPanel()" style="display:none"><img class="chat-compose-icon" src="assets/sticker-icon.png" alt=""></button>
+      <button class="icon-btn kaomoji-compose-btn" id="btnKaomoji" type="button" aria-label="Abrir kaomojis" data-i18n-aria-label="chat.kaomoji_title" aria-expanded="false" onclick="toggleKaomojiPanel()"><img class="chat-compose-icon" src="assets/kaomoji-icon.png" alt=""></button>
       <button class="icon-btn message-style-btn" id="messageStyleToggle" type="button" aria-label="Formato del mensaje" aria-expanded="false" onclick="toggleMessageStylePanel()">Aa</button>
       <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500" data-i18n-placeholder="chat.input_ph">
       <button class="send-btn" onclick="sendMessage()">➤</button>
