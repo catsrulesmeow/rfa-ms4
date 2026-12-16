@@ -207,16 +207,14 @@ body{
 }
 #screen-chat .topbar{
   height:52px;min-height:52px;padding:0 9px;gap:8px;color:#fff;border:0;
-  background-color:#111;background-image:
-    linear-gradient(135deg,transparent 24%,rgba(255,255,255,.045) 25%,rgba(255,255,255,.045) 49%,transparent 50%),
-    linear-gradient(225deg,transparent 24%,rgba(0,0,0,.26) 25%,rgba(0,0,0,.26) 49%,transparent 50%),
-    linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.025) 75%);
-  background-size:52px 52px,52px 52px,26px 26px;
+  background-color:#111;background-image:url('./assets/TopStatusBar.png');
+  background-position:center;background-size:100% 100%;background-repeat:no-repeat;
 }
 #screen-chat .topbar > button:first-child{
-  width:64px;height:52px;border:0;border-radius:0;background:transparent;color:#fff;
-  font-size:37px;padding:0;
+  width:64px;height:52px;margin-left:-9px;border:0;border-radius:0;background:transparent;color:#fff;
+  font-size:37px;padding:0;place-items:center start;
 }
+#screen-chat .topbar > button:first-child img{display:block;width:37px;height:35px;object-fit:contain;}
 #screen-chat .topbar > button:last-child{display:none;}
 #screen-chat .chat-head{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 116px);justify-content:center;}
 #screen-chat .chat-head #chatAvatar{display:none!important;}
@@ -718,7 +716,7 @@ input[type=range]:focus { outline: none; }
   <!-- CHAT -->
   <section id="screen-chat" class="screen">
     <header class="topbar">
-      <button class="icon-btn" onclick="chatBack()">◀</button>
+      <button class="icon-btn" type="button" aria-label="Regresar al chat" onclick="chatBack()"><img src="assets/Triangle.png" alt=""></button>
       
       <div class="chat-head" id="chatHead">
         <div class="avatar sm" id="chatAvatar">👤</div>
