@@ -158,36 +158,64 @@ body{
 .avatar.lg{width:60px;height:60px;}
 .avatar.ghost{visibility:hidden;}
 
-/* ========= MAIN ========= */
-.main-scroll{padding:22px 18px 30px;}
-.greeting h2{ margin:0;font-size:24px;font-weight:800; font-family:'Nanum Myeongjo',serif;color:var(--text); }
-.greeting p{margin:6px 0 0;font-size:12.5px;color:var(--text2);font-weight:600;}
-.story-row{display:flex;gap:16px;overflow-x:auto;padding:22px 2px 8px;scrollbar-width:none;}
+/* ========= HOME / RFA MAIN MENU ========= */
+#main{background:transparent;}
+#main .home-statusbar{
+  height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;color:#fff;background:rgba(0,0,0,.12);border:0;
+}
+.home-clock{font-family:'Nanum Gothic',sans-serif;font-size:20px;font-weight:400;color:#fff;}
+.home-settings-btn{width:34px;height:38px;border:0!important;border-radius:0!important;background:transparent!important;color:#ddd!important;font-size:27px!important;padding:0;}
+.home-dashboard{position:relative;flex:1;min-height:0;overflow:hidden;}
+.home-welcome-line{
+  position:absolute;top:30px;left:10px;right:10px;overflow:hidden;white-space:nowrap;
+  color:#f5f5f5;font-family:'Courier New',monospace;font-size:11px;font-weight:700;
+  letter-spacing:.1px;text-shadow:0 1px 3px #000;
+}
+.story-row{
+  position:absolute;top:73px;left:0;right:0;display:flex;justify-content:center;align-items:center;
+  gap:12px;padding:0 10px;overflow-x:auto;scrollbar-width:none;
+}
 .story-row::-webkit-scrollbar{display:none;}
-.story{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto;cursor:pointer;}
-.story:active{transform:scale(.94);}
-.story-ring{
-  padding:3px;border-radius:50%;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
+.home-member{width:44px;height:58px;flex:0 0 44px;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;overflow:hidden;}
+.home-member img{display:block;width:100%;height:100%;object-fit:cover;}
+.home-member:active{transform:scale(.94);}
+.home-orb{
+  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:1px solid rgba(255,255,255,.95);border-radius:50%;background:rgba(20,20,20,.2);
+  color:#fff;text-align:center;cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-weight:400;
 }
-.story-name{ font-size:11px;color:var(--text2);font-weight:800; font-family:'Gaegu',cursive;font-size:14px; }
-.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;}
-.menu-card{
-  background:var(--card);border:1.5px solid var(--border);
-  border-radius:18px;padding:16px 14px;text-align:left;color:var(--text);
-  cursor:pointer;display:flex;flex-direction:column;gap:5px;position:relative;
-  overflow:hidden;font-family:inherit;transition:.15s;
-  box-shadow:0 2px 10px rgba(58,47,40,.04);
+.home-orb::before,.home-orb::after{content:"";position:absolute;border-radius:50%;pointer-events:none;}
+.home-orb::before{inset:7px;border:2px solid rgba(255,255,255,.9);}
+.home-orb::after{inset:17px;border:1px solid rgba(255,255,255,.75);}
+.home-orb:active{transform:scale(.96);}
+.home-orb-small{width:108px;height:108px;}
+.home-call{top:23.2%;right:8%;}
+.home-message{top:36.4%;left:7.5%;}
+.home-orb-icon{width:44px;height:44px;display:grid;place-items:center;z-index:1;}
+.home-orb-icon svg{width:100%;height:100%;display:block;}
+.home-orb-label{z-index:1;color:#fff;font-size:12px;line-height:1.1;text-shadow:0 1px 3px #000;}
+.home-chatroom{
+  width:192px;height:192px;top:55%;left:50%;transform:translateX(-50%);
+  border:2px solid #00a895;background:rgba(15,15,15,.25);
 }
-.menu-card:active{transform:scale(.97);box-shadow:0 1px 4px rgba(58,47,40,.08);}
-.mc-icon{font-size:26px;}
-.mc-title{font-weight:800;font-size:14.5px;}
-.mc-sub{ font-size:11px;color:var(--muted);white-space:nowrap; overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:600; }
-.badge{
-  position:absolute;top:12px;right:12px;min-width:20px;height:20px;padding:0 6px;
-  border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent2));
-  color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;
-  box-shadow:0 3px 10px rgba(232,184,75,.5);
+.home-chatroom::before{inset:9px;border:2px solid rgba(255,255,255,.9);}
+.home-chatroom::after{inset:19px;border:1px solid rgba(255,255,255,.75);}
+.home-chat-curve{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);z-index:1;overflow:visible;pointer-events:none;}
+.home-chat-curve text{fill:#fff;font-family:'Nanum Gothic',sans-serif;font-size:10px;letter-spacing:.4px;}
+.home-chat-bubbles{position:relative;width:100px;height:67px;z-index:2;margin-top:17px;}
+.home-chat-bubbles svg{width:100%;height:100%;display:block;}
+.home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
+.home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:3;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
+.home-greeting{
+  position:absolute;left:20px;right:20px;bottom:18px;height:50px;display:flex;align-items:center;gap:5px;
+  padding:3px 6px;background:#3b3b3b;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.3);
+}
+.home-greeting-chibi{width:64px;height:48px;flex:0 0 64px;object-fit:cover;background:#3b3b3b;}
+.home-greeting-copy{
+  flex:1;min-width:0;height:42px;padding:4px 7px;border:1.5px solid #4bd3c0;border-radius:8px;
+  color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:12px;font-weight:400;
+  line-height:1.35;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #333;
 }
 
 /* ========= CHAT ========= */
@@ -667,39 +695,34 @@ input[type=range]:focus { outline: none; }
 
   <!-- MAIN -->
   <section id="main" class="screen">
-    <header class="topbar">
-      <div class="spacer"></div>
-      <div class="title" style="letter-spacing:4px">AURORA</div>
-      <button class="icon-btn" onclick="go('settings')">⚙</button>
+    <header class="home-statusbar">
+      <span class="home-clock" id="mainTime">06:43PM</span>
+      <button class="home-settings-btn" aria-label="Abrir ajustes" onclick="go('settings')">⚙</button>
     </header>
-    <div class="scroll main-scroll">
-      <div class="greeting">
-        <h2><span data-i18n="main.hello">Hola</span>, <span id="mainName">...</span></h2>
-        <p id="mainSub" data-i18n="main.sub_loading">Cargando...</p>
-      </div>
-      <div class="story-row" id="storyRow"></div>
-      <div class="menu-grid">
-        <button class="menu-card" onclick="openGroupChat()">
-          <span class="mc-icon">💬</span>
-          <span class="mc-title" data-i18n="main.group_chat">Chat grupal</span>
-          <span class="mc-sub" id="groupSub">Aurora · Group</span>
-          <span class="badge" id="groupBadge" style="display:none">0</span>
-        </button>
-        <button class="menu-card" onclick="go('screen-private')">
-          <span class="mc-icon">✉️</span>
-          <span class="mc-title" data-i18n="main.private_chat">Chats privados</span>
-          <span class="mc-sub" data-i18n="main.private_sub">Habla en privado</span>
-        </button>
-        <button class="menu-card" onclick="go('screen-calls')">
-          <span class="mc-icon">📞</span>
-          <span class="mc-title" data-i18n="main.calls">Llamadas</span>
-          <span class="mc-sub" data-i18n="main.calls_sub">Historial y contactos</span>
-        </button>
-        <button class="menu-card" onclick="go('settings')">
-          <span class="mc-icon">⚙️</span>
-          <span class="mc-title" data-i18n="main.settings">Configuración</span>
-          <span class="mc-sub" data-i18n="main.settings_sub">Ajustes generales</span>
-        </button>
+    <div class="home-dashboard">
+      <div class="home-welcome-line">&gt;&gt;&gt;&gt;&gt;&gt;Welcome to Rika's Fundraising Association</div>
+      <div class="story-row" id="storyRow" aria-label="Miembros de RFA"></div>
+
+      <button class="home-orb home-orb-small home-call" type="button" aria-label="Llamadas" onclick="go('screen-calls')">
+        <span class="home-orb-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M12.2 4.8c1.1-.7 2.6-.5 3.5.5l6 7.1c.8 1 .9 2.4.2 3.5l-3.5 4.7c2.1 4.2 5.6 7.7 9.9 9.8l4.6-3.5c1.1-.8 2.6-.7 3.6.2l7 6c1 .9 1.2 2.4.5 3.5l-3 4.8c-.7 1.1-2 1.7-3.3 1.5C20.9 40 8 27.1 5.1 10.2c-.2-1.3.4-2.6 1.5-3.3l5.6-2.1z"/></svg></span>
+        <span class="home-orb-label">CALL</span>
+      </button>
+
+      <button class="home-orb home-orb-small home-message" type="button" aria-label="Mensajes privados" onclick="go('screen-private')">
+        <span class="home-orb-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 12.5 24 6l19 6.5v23L24 42 5 35.5v-23Z" fill="none" stroke="#fff" stroke-width="1.5"/><path d="m6 13 18 15 18-15M6 35l12-13m24 13L30 22" fill="none" stroke="#fff" stroke-width="1.5"/></svg></span>
+        <span class="home-orb-label">MESSAGE</span>
+      </button>
+
+      <button class="home-orb home-chatroom" type="button" aria-label="Chat grupal" onclick="openGroupChat()">
+        <svg class="home-chat-curve" viewBox="0 0 182 182" aria-hidden="true"><defs><path id="homeChatCurve" d="M 20,99 A 71,71 0 0,1 162,99"/></defs><text><textPath href="#homeChatCurve" startOffset="50%" text-anchor="middle">Rika's Fundraising Association</textPath></text></svg>
+        <span class="home-chat-bubbles"><svg viewBox="0 0 100 67" aria-hidden="true"><path d="M5 8a7 7 0 0 1 7-7h48a7 7 0 0 1 7 7v23a7 7 0 0 1-7 7H32L17 49v-11h-5a7 7 0 0 1-7-7Z" fill="#fff"/><circle cx="23" cy="20" r="3.8" fill="#272727"/><circle cx="39" cy="20" r="3.8" fill="#272727"/><path d="M37 29a6 6 0 0 1 6-6h43a6 6 0 0 1 6 6v21a6 6 0 0 1-6 6h-5v9L66 56H43a6 6 0 0 1-6-6Z" fill="#fff"/><circle cx="53" cy="39" r="3.4" fill="#272727"/><circle cx="67" cy="39" r="3.4" fill="#272727"/><circle cx="81" cy="39" r="3.4" fill="#272727"/></svg></span>
+        <span class="home-orb-label">CHATROOM</span>
+        <span class="badge" id="groupBadge" style="display:none">0</span>
+      </button>
+
+      <div class="home-greeting" role="status" aria-label="Bienvenida a RFA">
+        <img class="home-greeting-chibi" src="assets/home-members/welcome-chibi.png" alt="Chibi de bienvenida">
+        <div class="home-greeting-copy"><span>RFA에 오신 것을 환영합니다!</span><span>¡Te damos la bienvenida a RFA!</span></div>
       </div>
     </div>
   </section>
@@ -1599,46 +1622,50 @@ function subscribeGroup(){
   );
 }
 
+const HOME_MEMBER_ICON_FILES = [
+  { key:'blonde', src:'assets/home-members/member-blonde.png' },
+  { key:'white-hair', src:'assets/home-members/member-white-hair.png' },
+  { key:'brown-hair', src:'assets/home-members/member-brown-hair.png' },
+  { key:'dark-hair', src:'assets/home-members/member-dark-hair.png' }
+];
+const HOME_MEMBER_ICON_BY_EMAIL = {
+  'meow404lolol@rfa.com': 'blonde',
+  'kan3k@rfa.com': 'white-hair',
+  'cardi6beck@rfa.com': 'brown-hair',
+  'k0pas4@rfa.com': 'dark-hair'
+};
+
+function getHomeMemberIcon(user, index) {
+  const email = String(user.email || '').trim().toLowerCase();
+  const chosenKey = HOME_MEMBER_ICON_BY_EMAIL[email];
+  if(chosenKey){
+    const assigned = HOME_MEMBER_ICON_FILES.find(icon => icon.key === chosenKey);
+    if(assigned) return assigned.src;
+  }
+  return HOME_MEMBER_ICON_FILES[index % HOME_MEMBER_ICON_FILES.length].src;
+}
+
+function updateMainClock(){
+  const clock = $('mainTime');
+  if(clock) clock.textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}).replace(/\s/g,'');
+}
+setInterval(updateMainClock, 60000);
+
 function renderMain(){
   if(!state.profile) return;
-  if($('mainName')) $('mainName').textContent = state.profile.name.split(' ')[0];
-  
-  let usersToDisplay = [];
-  if (state.profile) {
-    usersToDisplay.push({ uid: state.user.uid, ...state.profile, isMe: true });
-  }
-  usersToDisplay = usersToDisplay.concat(Object.values(state.allUsers));
+  updateMainClock();
 
-  const total = state.unread.group || 0;
-  
-  if($('mainSub')) {
-    if (total > 0) {
-      $('mainSub').textContent = state.settings.language === 'es' ? `Tienes ${total} mensajes nuevos` : `You have ${total} new messages`;
-    } else {
-      $('mainSub').textContent = usersToDisplay.length === 1 
-        ? (state.settings.language === 'es' ? 'Invita a tus amigos a registrarse ✨' : 'Invite your friends to sign up ✨')
-        : (state.settings.language === 'es' ? `${usersToDisplay.length} miembros en Aurora` : `${usersToDisplay.length} members in Aurora`);
-    }
-  }
+  const usersToDisplay = [{ uid:state.user.uid, ...state.profile, isMe:true }, ...Object.values(state.allUsers)]
+    .sort((a,b) => String(a.email || a.name || '').trim().toLowerCase().localeCompare(String(b.email || b.name || '').trim().toLowerCase()));
 
   if($('storyRow')) {
-    $('storyRow').innerHTML = usersToDisplay.map(u => `
-        <div class="story" onclick="handleUserClick('${u.uid}')">
-          <div class="story-ring"><div class="avatar lg"><img src="${u.avatarUrl || DEFAULT_AVATAR}"></div></div>
-          <div class="story-name">${esc(u.isMe ? (state.settings.language === 'es' ? 'Tú' : 'You') : u.name.split(' ')[0])}</div>
-        </div>
-      `).join('');
+    $('storyRow').innerHTML = usersToDisplay.map((u,index) => `
+      <button class="home-member" type="button" onclick="handleUserClick('${esc(u.uid)}')" aria-label="${esc(u.name || 'Miembro de RFA')}" title="${esc(u.name || 'Miembro de RFA')}">
+        <img src="${getHomeMemberIcon(u,index)}" alt="">
+      </button>
+    `).join('');
   }
     
-  if($('groupSub')) {
-    if(state.groupPreview){
-      const short = state.groupPreview.text.length > 22 ? state.groupPreview.text.slice(0,22) + '...' : state.groupPreview.text;
-      $('groupSub').textContent = state.groupPreview.sender.split(' ')[0] + ': ' + short;
-    } else { 
-      $('groupSub').textContent = state.settings.language === 'es' ? 'Sé el primero en escribir' : 'Be the first to write'; 
-    }
-  }
-  
   const gb = $('groupBadge');
   if(gb) {
     if((state.unread.group || 0) > 0){ gb.style.display = 'grid'; gb.textContent = state.unread.group > 99 ? '99+' : state.unread.group; } else gb.style.display = 'none';
