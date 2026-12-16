@@ -1082,6 +1082,33 @@ bgMusicGain.connect(audioCtx.destination);
 
 let currentBGM = '';
 let userInteracted = false;
+let bgMusicWasPlayingBeforeHide = false;
+
+function pauseMusicWhenPageHides() {
+  if (!bgMusic.paused) bgMusicWasPlayingBeforeHide = true;
+  bgMusic.pause();
+}
+
+function resumeMusicWhenPageReturns() {
+  if (document.hidden || !bgMusicWasPlayingBeforeHide) return;
+  bgMusicWasPlayingBeforeHide = false;
+  if (!state.settings.music || state.settings.dnd || !userInteracted) return;
+
+  const resume = () => {
+    if (!document.hidden && state.settings.music && !state.settings.dnd) {
+      updateMusicForCurrentScreen();
+    }
+  };
+  if (audioCtx.state === 'suspended') audioCtx.resume().then(resume).catch(() => {});
+  else resume();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseMusicWhenPageHides();
+  else resumeMusicWhenPageReturns();
+});
+window.addEventListener('pagehide', pauseMusicWhenPageHides);
+window.addEventListener('pageshow', resumeMusicWhenPageReturns);
 
 document.addEventListener('click', () => {
   if (!userInteracted) {
@@ -1143,6 +1170,10 @@ function getTimeOfDayForWallpaper() {
 }
 
 function changeBGM(url) {
+  if (document.hidden) {
+    bgMusic.pause();
+    return;
+  }
   if (!state.settings.music || state.settings.dnd) {
     bgMusic.pause();
     currentBGM = '';
