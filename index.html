@@ -211,15 +211,16 @@ body{
 .home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
 .home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:3;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
 .home-greeting{
-  position:absolute;left:20px;right:20px;bottom:18px;height:52px;display:flex;align-items:center;gap:5px;
+  position:absolute;left:20px;right:20px;bottom:18px;height:64px;display:flex;align-items:center;gap:5px;
   padding:3px 6px;background:#3b3b3b;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.3);
 }
-.home-greeting-chibi{display:block;width:58px;height:48px;flex:0 0 58px;object-fit:contain;object-position:center bottom;border-radius:0;}
+.home-greeting-chibi{display:block;width:58px;height:56px;flex:0 0 58px;object-fit:contain;object-position:center bottom;border-radius:0;}
 .home-greeting-copy{
-  flex:1;min-width:0;height:42px;padding:4px 7px;border:1.5px solid #4bd3c0;border-radius:8px;
-  color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:11px;font-weight:400;
-  line-height:1.25;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #333;
+  flex:1;min-width:0;height:56px;padding:3px 7px;border:1.5px solid #4bd3c0;border-radius:8px;
+  color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:9.5px;font-weight:400;
+  line-height:1.12;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #333;overflow-wrap:anywhere;
 }
+.home-greeting-copy span{display:block;width:100%;}
 
 /* ========= CHAT ========= */
 .chat-head{display:flex;align-items:center;gap:11px;flex:1;min-width:0;}
@@ -1640,10 +1641,10 @@ const HOME_MEMBER_ICON_BY_EMAIL = {
   'k0pas4@rfa.com': 'dark-hair'
 };
 const HOME_GREETING_CHARACTERS = [
-  { key:'blonde', label:'Chibi rubio', src:'assets/home-greetings/blonde.png' },
-  { key:'white-hair', label:'Chibi de cabello blanco', src:'assets/home-greetings/white-hair.png' },
-  { key:'brown-hair', label:'Chibi castaño', src:'assets/home-greetings/brown-hair.png' },
-  { key:'dark-hair', label:'Chibi de cabello oscuro', src:'assets/home-greetings/dark-hair.png' }
+  { key:'blonde', label:'Chibi rubio', src:'assets/home-greetings/blonde.png', ko:'RFA에 오신 것을 환영합니다!', es:'¡Te damos la bienvenida a la RFA!' },
+  { key:'white-hair', label:'Chibi de cabello blanco', src:'assets/home-greetings/white-hair.png', ko:'말하고 싶지 않아요...', es:'No tengo ganas de hablar...' },
+  { key:'brown-hair', label:'Chibi castaño', src:'assets/home-greetings/brown-hair.png', ko:'도움을 드릴 수 있어서 기쁩니다!', es:'¡Encantada de poder ayudarte!' },
+  { key:'dark-hair', label:'Chibi de cabello azul oscuro', src:'assets/home-greetings/dark-hair.png', ko:'안녕하세요! 어라? 아직 이른 시간인가...? 아...', es:'¡Buenas noches! ¿eh? ¿Qué aun es temprano...? Ahh...' }
 ];
 let homeGreetingCharacter = null;
 
@@ -1655,6 +1656,10 @@ function setHomeGreetingCharacter(){
   try { localStorage.setItem('rfa_last_home_greeting', homeGreetingCharacter.key); } catch(e) {}
   const portrait = $('homeGreetingChibi');
   if(portrait){ portrait.src = homeGreetingCharacter.src; portrait.alt = homeGreetingCharacter.label; }
+  const korean = $('homeGreetingKo');
+  const spanish = $('homeGreetingEs');
+  if(korean) korean.textContent = homeGreetingCharacter.ko;
+  if(spanish) spanish.textContent = homeGreetingCharacter.es;
 }
 
 function animateHomeChatTitle(){
