@@ -22,6 +22,7 @@
   --bubble-out:#FFE9C7;--bubble-out-border:#F5D79E;
   --accent:#E8B84B;--accent2:#FF8BA7;
   --text:#3A2F28;--text2:#6B5E52;--muted:#9A8E85;
+  --chat-font-family:'Nunito',system-ui,sans-serif;
   --success:#5DB886;--danger:#E85D75;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -214,7 +215,7 @@ body{
   background:var(--bubble-in);padding:10px 14px;border-radius:16px;
   border-top-left-radius:5px;font-size:14.5px;line-height:1.42;
   word-break:break-word;border:1.5px solid var(--bubble-in-border);
-  color:var(--text);
+  color:var(--text);font-family:var(--chat-font-family);
 }
 .bubble.mine{
   background:var(--bubble-out);border-radius:16px;border-top-right-radius:5px;
@@ -222,6 +223,8 @@ body{
 }
 .bubble.sticker-bubble{ background:transparent;border:none;padding:0;box-shadow:none; }
 .sticker-img{ max-width:150px;max-height:150px;border-radius:12px;object-fit:contain; display:block; }
+.photo-preview-trigger{display:block;max-width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;line-height:0;border-radius:12px;overflow:hidden;}
+.photo-preview-trigger:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
 .photo-img { max-width:220px; max-height:220px; border-radius:12px;object-fit:cover; display:block; border: 1.5px solid var(--border-strong); }
 .msg-name{ font-size:12px;font-weight:800;margin-bottom:4px;padding-left:5px; font-family:'Gaegu',cursive;font-size:15px; }
 .msg-time{font-size:10px;color:var(--muted);margin:4px 0 0;padding:0 5px;font-weight:700;}
@@ -545,6 +548,20 @@ input[type=range]:focus { outline: none; }
 }
 .call-end:active{transform:scale(.9);}
 .call-hint{ font-size:13px;color:var(--muted);margin-top:8px; font-family:'Gaegu',cursive;font-weight:700; }
+
+/* ========= VISTA PREVIA DE FOTOS ========= */
+.image-preview-overlay{
+  position:absolute;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  padding:58px 14px 30px;background:rgba(0,0,0,.92);overscroll-behavior:contain;
+}
+.image-preview-overlay.active{display:flex;animation:fade .15s ease;}
+.image-preview-image{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;}
+.image-preview-close{
+  position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:1;
+  width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:50%;
+  background:rgba(30,30,30,.8);color:#fff;font-size:26px;line-height:1;cursor:pointer;
+}
+.image-preview-close:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
 </style>
 </head>
 <body>
@@ -781,6 +798,16 @@ input[type=range]:focus { outline: none; }
             </select>
           </div>
           <div class="set-row">
+            <span class="ic">Aa</span>
+            <span class="tx" data-i18n="settings.chat_font">Tipografía del chat</span>
+            <select id="setChatFont" class="edit" style="flex:0 0 158px" onchange="changeChatFont(this.value)">
+              <option value="nunito" data-i18n="settings.font_nunito">Nunito · Aurora</option>
+              <option value="gaegu" data-i18n="settings.font_gaegu">Gaegu · manuscrita</option>
+              <option value="nanum" data-i18n="settings.font_nanum">Nanum Myeongjo · serif</option>
+              <option value="system" data-i18n="settings.font_system">Sistema</option>
+            </select>
+          </div>
+          <div class="set-row">
             <span class="ic">💬</span>
             <span class="tx"><span data-i18n="settings.notif_group">Notis Chat Grupal</span><small data-i18n="settings.notif_group_sub">Avisos de mensajes en el grupo</small></span>
             <label class="switch">
@@ -847,6 +874,11 @@ input[type=range]:focus { outline: none; }
     <div class="call-status" id="callStatus" data-i18n="call.calling">Llamando...</div>
     <button class="call-end" onclick="endCall()">📵</button>
     <div class="call-hint" data-i18n="call.hint">Pulsa para colgar</div>
+  </div>
+
+  <div class="image-preview-overlay" id="imagePreview" role="dialog" aria-modal="true" aria-label="Vista previa de imagen" aria-hidden="true">
+    <button class="image-preview-close" id="imagePreviewClose" type="button" aria-label="Cerrar vista previa">×</button>
+    <img class="image-preview-image" id="imagePreviewImage" alt="Imagen ampliada">
   </div>
 
 </div>
@@ -954,6 +986,11 @@ const TRANSLATIONS = {
     "settings.tab_audio": "Audio",
     "settings.prefs": "Preferencias",
     "settings.lang": "Idioma de la app",
+    "settings.chat_font": "Tipografía del chat",
+    "settings.font_nunito": "Nunito · Aurora",
+    "settings.font_gaegu": "Gaegu · manuscrita",
+    "settings.font_nanum": "Nanum Myeongjo · serif",
+    "settings.font_system": "Sistema",
     "settings.notif_group": "Notis Chat Grupal",
     "settings.notif_group_sub": "Avisos de mensajes en el grupo",
     "settings.notif_private": "Notis Chat Privado",
@@ -1007,6 +1044,11 @@ const TRANSLATIONS = {
     "settings.tab_audio": "Audio",
     "settings.prefs": "Preferences",
     "settings.lang": "App language",
+    "settings.chat_font": "Chat font",
+    "settings.font_nunito": "Nunito · Aurora",
+    "settings.font_gaegu": "Gaegu · handwritten",
+    "settings.font_nanum": "Nanum Myeongjo · serif",
+    "settings.font_system": "System",
     "settings.notif_group": "Group Chat Notifications",
     "settings.notif_group_sub": "Alerts for group messages",
     "settings.notif_private": "Private Chat Notifications",
@@ -1148,6 +1190,7 @@ const state = {
     sound: localStorage.getItem('aurora_sound') !== 'false',
     musicVolume: parseFloat(localStorage.getItem('aurora_music_vol') || '0.35'),
     sfxVolume: parseFloat(localStorage.getItem('aurora_sfx_vol') || '0.5'),
+    chatFont: localStorage.getItem('aurora_chat_font') || 'nunito',
     dnd: false,
     language: localStorage.getItem('aurora_lang') || 'es'
   },
@@ -1156,6 +1199,23 @@ const state = {
   authMode:'login', stickersOpen:false
 };
 let booted = false, bootTarget = null, registering = false, appStarted = false;
+
+const CHAT_FONT_FAMILIES = {
+  nunito: "'Nunito', system-ui, sans-serif",
+  gaegu: "'Gaegu', cursive",
+  nanum: "'Nanum Myeongjo', serif",
+  system: "system-ui, sans-serif"
+};
+
+function changeChatFont(font) {
+  const selected = Object.prototype.hasOwnProperty.call(CHAT_FONT_FAMILIES, font) ? font : 'nunito';
+  state.settings.chatFont = selected;
+  localStorage.setItem('aurora_chat_font', selected);
+  document.documentElement.style.setProperty('--chat-font-family', CHAT_FONT_FAMILIES[selected]);
+  if($('setChatFont')) $('setChatFont').value = selected;
+}
+
+changeChatFont(state.settings.chatFont);
 
 // ========= CONTROL DE AUDIO Y FONDOS =========
 function getTimeOfDayForMusic() {
@@ -1676,7 +1736,10 @@ function renderMessages(msgs){
     const gap = prev !== null && prev !== m.senderId ? ' gap' : '';
     let content = '';
     if(m.type === 'sticker') { content = `<div class="bubble sticker-bubble"><img class="sticker-img" src="${m.text}" alt="sticker"></div>`; }
-    else if (m.type === 'photo') { content = `<div class="bubble sticker-bubble"><img class="photo-img" src="${m.text}" alt="foto"></div>`; }
+    else if (m.type === 'photo') {
+      const photoLabel = state.settings.language === 'es' ? 'Ampliar imagen' : 'Open image preview';
+      content = `<div class="bubble sticker-bubble"><button type="button" class="photo-preview-trigger" aria-label="${photoLabel}"><img class="photo-img" src="${esc(m.text || '')}" alt=""></button></div>`;
+    }
     else { content = `<div class="bubble ${mine ? 'mine' : ''}">${esc(m.text || '')}</div>`; }
     if(mine){
       html += `<div class="msg-row mine${gap}"><div class="msg-col">${content}<div class="msg-time">${fmtTime(m.createdAt)}</div></div></div>`;
@@ -1694,6 +1757,45 @@ function renderMessages(msgs){
   });
   box.innerHTML = html;
 }
+
+let imagePreviewReturnFocus = null;
+
+function openImagePreview(src) {
+  if(!src) return;
+  const overlay = $('imagePreview');
+  const image = $('imagePreviewImage');
+  if(!overlay || !image) return;
+  imagePreviewReturnFocus = document.activeElement;
+  image.src = src;
+  overlay.classList.add('active');
+  overlay.setAttribute('aria-hidden', 'false');
+  $('imagePreviewClose')?.focus({ preventScroll: true });
+}
+
+function closeImagePreview() {
+  const overlay = $('imagePreview');
+  if(!overlay?.classList.contains('active')) return;
+  overlay.classList.remove('active');
+  overlay.setAttribute('aria-hidden', 'true');
+  $('imagePreviewImage')?.removeAttribute('src');
+  const returnFocus = imagePreviewReturnFocus;
+  imagePreviewReturnFocus = null;
+  if(returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+}
+
+$('msgList')?.addEventListener('click', event => {
+  const trigger = event.target.closest('.photo-preview-trigger');
+  if(!trigger) return;
+  const image = trigger.querySelector('img');
+  if(image) openImagePreview(image.currentSrc || image.src);
+});
+$('imagePreviewClose')?.addEventListener('click', closeImagePreview);
+$('imagePreview')?.addEventListener('click', event => {
+  if(event.target === event.currentTarget) closeImagePreview();
+});
+document.addEventListener('keydown', event => {
+  if(event.key === 'Escape') closeImagePreview();
+});
 
 function scrollBottom(){ const box = $('msgList'); if(box) box.scrollTop = box.scrollHeight; }
 
@@ -2001,6 +2103,7 @@ function switchSettingsTab(tab) {
 function renderSettings(){
   if(!state.profile) return;
   if($('setLanguage')) $('setLanguage').value = state.settings.language;
+  if($('setChatFont')) $('setChatFont').value = state.settings.chatFont;
   if($('tgNotifGroup')) $('tgNotifGroup').checked = state.settings.notifGroup;
   if($('tgNotifPrivate')) $('tgNotifPrivate').checked = state.settings.notifPrivate;
   if($('tgMusic')) $('tgMusic').checked = state.settings.music; 
@@ -2280,6 +2383,7 @@ window.toggleSfx = toggleSfx;
 window.changeMusicVolume = changeMusicVolume;
 window.changeSfxVolume = changeSfxVolume;
 window.changeLanguage = changeLanguage;
+window.changeChatFont = changeChatFont;
 window.handleUserClick = handleUserClick;
 window.saveProfile = saveProfile;
 window.uploadAvatar = uploadAvatar;
