@@ -198,8 +198,8 @@ body{
 
 .chat-head.group-mode { justify-content: center; }
 .chat-head.group-mode .info { align-items: center; text-align: center; }
-.chat-head.group-mode .nm { display: block; }
-.chat-head.group-mode .st { display:none; }
+.chat-head.group-mode .nm { display:none; }
+.chat-head.group-mode .st { display:block; }
 
 #screen-chat { background-size: cover; background-position: center; }
 #screen-chat .topbar, #screen-chat #msgList, #screen-chat .chat-input-bar, #screen-chat .panel-content {
@@ -214,8 +214,8 @@ body{
   background-size:52px 52px,52px 52px,26px 26px;
 }
 #screen-chat .topbar > button:first-child{
-  width:28px;height:42px;border:0;border-radius:0;background:transparent;color:#fff;
-  font-size:21px;padding:0;
+  width:38px;height:48px;border:0;border-radius:0;background:transparent;color:#fff;
+  font-size:25px;padding:0;
 }
 #screen-chat .topbar > button:last-child{display:none;}
 #screen-chat .chat-head{justify-content:center;}
@@ -223,14 +223,16 @@ body{
 #screen-chat .chat-head .info{flex:0 1 auto;align-items:center;text-align:center;}
 #screen-chat .chat-head .nm{display:block;color:#fff;font-size:16px;font-weight:500;}
 #screen-chat .chat-head .st{display:none;}
+#screen-chat .chat-head.group-mode .nm{display:none;}
+#screen-chat .chat-head.group-mode .st{display:block;max-width:calc(100vw - 100px);white-space:normal;text-align:center;line-height:1.15;font-size:12px;color:#fff;font-weight:500;margin:0;}
 
-#msgList{flex:1;overflow-y:auto;padding:13px 9px 8px;}
+#msgList{flex:1;overflow-y:auto;padding:24px 9px 8px;}
 #msgList::-webkit-scrollbar{width:0;}
 .msg-row{display:flex;gap:9px;margin-bottom:10px;align-items:flex-start;animation:pop .2s ease;}
 @keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .msg-row.gap{margin-top:12px;}
 .msg-row.mine{justify-content:flex-end;}
-.msg-col{max-width:78%;display:flex;flex-direction:column;min-width:0;}
+.msg-col{max-width:62%;display:flex;flex-direction:column;min-width:0;}
 .msg-row.mine .msg-col{align-items:flex-end;}
 .chat-message-avatar{width:50px;height:50px;flex:0 0 50px;border:0!important;border-radius:0!important;background:#fff!important;}
 .chat-message-avatar img{display:block;width:100%;height:100%;object-fit:cover;}
@@ -238,7 +240,7 @@ body{
 .msg-name{display:none;}
 .msg-time{display:none;}
 .bubble{
-  position:relative;background:var(--chat-bubble-user,#ecf5f5);padding:7px 10px;border-radius:6px;
+  position:relative;width:fit-content;max-width:100%;background:var(--chat-bubble-user,#ecf5f5);padding:7px 10px;border-radius:6px;
   border-top-left-radius:5px;font-size:14px;line-height:1.3;
   word-break:break-word;border:1px solid rgba(45,55,55,.16);
   color:var(--text);font-family:'Nanum Gothic',sans-serif;
@@ -253,7 +255,7 @@ body{
 }
 .bubble.mine:not(.sticker-bubble)::before{left:auto;right:-8px;border-right:0;border-left:9px solid var(--chat-bubble-user,#fff8dd);}
 .bubble.sticker-bubble{ background:transparent;border:none;padding:0;box-shadow:none; }
-.sticker-img{ max-width:150px;max-height:150px;border-radius:12px;object-fit:contain; display:block; }
+.sticker-img{ max-width:105px;max-height:105px;border-radius:8px;object-fit:contain; display:block; }
 .photo-preview-trigger{display:block;max-width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;line-height:0;border-radius:12px;overflow:hidden;}
 .photo-preview-trigger:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
 .photo-img { max-width:220px; max-height:220px; border-radius:12px;object-fit:cover; display:block; border: 1.5px solid var(--border-strong); }
@@ -269,7 +271,8 @@ body{
   border-radius:0;padding:6px 10px;color:#333;font-size:14px;
   outline:none;font-family:Arial,sans-serif;transition:.15s;
 }
-.message-style-btn{width:26px;height:36px;flex:0 0 26px;font-size:12px;font-weight:800;padding:0;}
+.message-style-btn{width:40px;height:44px;flex:0 0 40px;font-size:14px;font-weight:800;padding:0;}
+.sticker-compose-btn{width:40px;height:44px;flex:0 0 40px;font-size:20px;padding:0;}
 .chat-tool-btn{width:36px;height:36px;flex:0 0 36px;font-size:18px;border-radius:4px!important;background:var(--bg2)!important;color:var(--text)!important;}
 .message-style-panel{display:none;padding:12px 14px;background:var(--card);border-top:1.5px solid var(--border);gap:12px;align-items:center;flex-wrap:wrap;}
 .message-style-panel.active{display:flex;}
@@ -278,9 +281,9 @@ body{
 .chat-input-bar input[type="text"]:focus{border-color:var(--accent);}
 .chat-input-bar .icon-btn{border:0;border-radius:0;background:transparent;color:#fff;}
 .send-btn{
-  width:30px;height:36px;border-radius:0;border:none;flex:0 0 30px;
+  width:42px;height:44px;border-radius:0;border:none;flex:0 0 42px;
   background:transparent;
-  color:#ffe600;font-size:25px;cursor:pointer;transition:.15s;
+  color:#ffe600;font-size:30px;cursor:pointer;transition:.15s;
   display:grid;place-items:center;
 }
 .send-btn:active{transform:scale(.9);}
@@ -727,7 +730,6 @@ input[type=range]:focus { outline: none; }
     <div class="message-style-panel" id="messageStylePanel" aria-label="Formato del mensaje" data-i18n-aria-label="chat.style_panel">
       <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">
       <button class="icon-btn chat-tool-btn" id="btnPhoto" type="button" aria-label="Enviar foto" onclick="document.getElementById('photoInput').click()" style="display:none">📷</button>
-      <button class="icon-btn chat-tool-btn" id="btnSticker" type="button" aria-label="Abrir stickers" onclick="toggleStickerPanel()" style="display:none">🎨</button>
       <label class="message-style-control"><span data-i18n="chat.font_label">Fuente</span>
         <select id="messageFont">
           <option value="nanum-gothic" data-i18n="chat.font_default">Nanum Gothic Regular</option>
@@ -754,6 +756,7 @@ input[type=range]:focus { outline: none; }
     </div>
 
     <div class="chat-input-bar">
+      <button class="icon-btn sticker-compose-btn" id="btnSticker" type="button" aria-label="Abrir stickers" onclick="toggleStickerPanel()" style="display:none">🎨</button>
       <button class="icon-btn message-style-btn" id="messageStyleToggle" type="button" aria-label="Formato del mensaje" aria-expanded="false" onclick="toggleMessageStylePanel()">Aa</button>
       <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500" data-i18n-placeholder="chat.input_ph">
       <button class="send-btn" onclick="sendMessage()">➤</button>
@@ -1528,7 +1531,7 @@ function renderActiveUsers(presences) {
   const statusEl = $('chatStatus');
   if (!statusEl) return;
   const active = presences.filter(p => Date.now() - p.ts < 60000);
-  if (active.length === 0) { statusEl.textContent = state.settings.language === 'es' ? 'Nadie activo' : 'Nobody active'; return; }
+  if (active.length === 0) { statusEl.textContent = ''; return; }
   statusEl.textContent = active.map(p => p.name).join(', ');
 }
 
@@ -1673,7 +1676,7 @@ function openChat(chatId, name, emoji, color, subtitle){
   if (isGroup) {
     if(chatHead) chatHead.classList.add('group-mode');
     if($('chatAvatar')) $('chatAvatar').style.display = 'none';
-    if($('chatStatus')) $('chatStatus').textContent = 'Cargando...';
+    if($('chatStatus')) $('chatStatus').textContent = state.profile?.name || '';
     
     const wpTime = getTimeOfDayForWallpaper();
     if(screenChat) {
