@@ -208,14 +208,20 @@ body{
 .home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
 .home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:3;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
 .home-greeting{
-  position:absolute;left:20px;right:20px;bottom:18px;height:50px;display:flex;align-items:center;gap:5px;
-  padding:3px 6px;background:#3b3b3b;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.3);
+  position:absolute;left:10px;right:10px;bottom:8px;height:76px;display:flex;align-items:flex-end;gap:0;
+  padding:0;background:transparent;
 }
-.home-greeting-chibi{width:64px;height:48px;flex:0 0 64px;object-fit:cover;background:#3b3b3b;}
-.home-greeting-copy{
-  flex:1;min-width:0;height:42px;padding:4px 7px;border:1.5px solid #4bd3c0;border-radius:8px;
-  color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:12px;font-weight:400;
-  line-height:1.35;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #333;
+.home-greeting-chibi{width:62px;height:62px;flex:0 0 62px;object-fit:cover;border-radius:9px;}
+.home-greeting-bubbles{position:relative;width:min(225px,calc(100vw - 92px));height:76px;flex:0 1 225px;overflow:hidden;}
+.home-greeting-frame{position:absolute;width:474px;height:283px;max-width:none;left:0;top:-183px;pointer-events:none;}
+.home-greeting-copy{position:absolute;font-family:'Nanum Gothic',sans-serif;font-weight:400;line-height:1.14;overflow:hidden;}
+.home-greeting-ko{left:29px;top:29px;width:77px;height:42px;color:#fff;font-size:7.5px;display:flex;align-items:center;justify-content:center;text-align:center;}
+.home-greeting-es{left:126px;top:17px;width:83px;height:52px;color:#222;font-size:7px;display:flex;align-items:center;justify-content:center;text-align:center;}
+@media(max-width:340px){
+  .home-greeting{left:4px;right:4px;}
+  .home-greeting-chibi{width:54px;height:54px;flex-basis:54px;}
+  .home-greeting-bubbles{width:calc(100vw - 70px);}
+  .home-greeting-frame{transform:scale(.92);transform-origin:top left;}
 }
 
 /* ========= CHAT ========= */
@@ -721,8 +727,12 @@ input[type=range]:focus { outline: none; }
       </button>
 
       <div class="home-greeting" role="status" aria-label="Bienvenida a RFA">
-        <img class="home-greeting-chibi" src="assets/home-members/welcome-chibi.png" alt="Chibi de bienvenida">
-        <div class="home-greeting-copy"><span>RFA에 오신 것을 환영합니다!</span><span>¡Te damos la bienvenida a RFA!</span></div>
+        <img class="home-greeting-chibi" id="homeGreetingChibi" src="assets/home-greetings/blonde.jpg" alt="Chibi de bienvenida">
+        <div class="home-greeting-bubbles">
+          <img class="home-greeting-frame" src="assets/home-greetings/greeting-frame.png" alt="">
+          <span class="home-greeting-copy home-greeting-ko" id="homeGreetingKo">RFA에 오신 것을 환영합니다!</span>
+          <span class="home-greeting-copy home-greeting-es" id="homeGreetingEs">¡Te damos la bienvenida a RFA!</span>
+        </div>
       </div>
     </div>
   </section>
@@ -1527,6 +1537,7 @@ function showErr(msg){ $('authError').textContent = msg; $('authError').style.di
 function startApp(){
   if(appStarted) return;
   appStarted = true;
+  setHomeGreetingCharacter();
   go('main');
   subscribeUsers();
   subscribeGroup();
@@ -1634,6 +1645,23 @@ const HOME_MEMBER_ICON_BY_EMAIL = {
   'cardi6beck@rfa.com': 'brown-hair',
   'k0pas4@rfa.com': 'dark-hair'
 };
+const HOME_GREETING_CHARACTERS = [
+  { key:'blonde', label:'Chibi rubio', src:'assets/home-greetings/blonde.jpg' },
+  { key:'white-hair', label:'Chibi de cabello blanco', src:'assets/home-greetings/white-hair.jpg' },
+  { key:'brown-hair', label:'Chibi castaño', src:'assets/home-greetings/brown-hair.jpg' },
+  { key:'dark-hair', label:'Chibi de cabello oscuro', src:'assets/home-greetings/dark-hair.jpg' }
+];
+let homeGreetingCharacter = null;
+
+function setHomeGreetingCharacter(){
+  let previousKey = '';
+  try { previousKey = localStorage.getItem('rfa_last_home_greeting') || ''; } catch(e) {}
+  const choices = HOME_GREETING_CHARACTERS.filter(character => character.key !== previousKey);
+  homeGreetingCharacter = choices[Math.floor(Math.random() * choices.length)] || HOME_GREETING_CHARACTERS[0];
+  try { localStorage.setItem('rfa_last_home_greeting', homeGreetingCharacter.key); } catch(e) {}
+  const portrait = $('homeGreetingChibi');
+  if(portrait){ portrait.src = homeGreetingCharacter.src; portrait.alt = homeGreetingCharacter.label; }
+}
 
 function getHomeMemberIcon(user, index) {
   const email = String(user.email || '').trim().toLowerCase();
