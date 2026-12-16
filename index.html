@@ -212,7 +212,7 @@ body{
 .msg-row.mine .msg-col{align-items:flex-end;}
 .bubble{
   background:var(--bubble-in);padding:10px 14px;border-radius:16px;
-  border-top-left-radius:5px;font-size:14.5px;line-height:1.42;
+  border-top-left-radius:5px;font-size:14px;line-height:1.42;
   word-break:break-word;border:1.5px solid var(--bubble-in-border);
   color:var(--text);font-family:'Nanum Gothic',sans-serif;
 }
@@ -241,10 +241,11 @@ body{
   border-radius:22px;padding:12px 17px;color:var(--text);font-size:14.5px;
   outline:none;font-family:inherit;transition:.15s;
 }
-.chat-input-bar select.message-font-select{
-  width:92px;flex:0 0 92px;min-width:0;padding:9px 4px;border:1px solid var(--border);
-  border-radius:14px;background:var(--card);color:var(--text);font-size:11px;
-}
+.message-style-btn{width:40px;height:40px;flex:0 0 40px;font-size:16px;font-weight:800;}
+.message-style-panel{display:none;padding:12px 14px;background:var(--card);border-top:1.5px solid var(--border);gap:12px;align-items:center;flex-wrap:wrap;}
+.message-style-panel.active{display:flex;}
+.message-style-control{display:flex;align-items:center;gap:7px;color:var(--text2);font-size:12px;font-weight:700;}
+.message-style-control select{max-width:165px;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--text);font-size:12px;}
 .chat-input-bar input[type="text"]:focus{border-color:var(--accent);}
 .send-btn{
   width:44px;height:44px;border-radius:50%;border:none;flex:0 0 auto;
@@ -692,6 +693,24 @@ input[type=range]:focus { outline: none; }
     </header>
 
     <div id="msgList"></div>
+
+    <div class="message-style-panel" id="messageStylePanel" aria-label="Formato del mensaje" data-i18n-aria-label="chat.style_panel">
+      <label class="message-style-control"><span data-i18n="chat.font_label">Fuente</span>
+        <select id="messageFont">
+          <option value="nanum-gothic" data-i18n="chat.font_default">Nanum Gothic Regular</option>
+          <option value="times" data-i18n="chat.font_times">Times New Roman</option>
+          <option value="myeongjo" data-i18n="chat.font_myeongjo">Nanum Myeongjo</option>
+          <option value="pen-script" data-i18n="chat.font_pen">Nanum Pen Script</option>
+          <option value="hanna" data-i18n="chat.font_hanna">BM Hanna</option>
+        </select>
+      </label>
+      <label class="message-style-control"><span data-i18n="chat.size_label">Tamaño</span>
+        <select id="messageSize">
+          <option value="14">14 px</option><option value="12">12 px</option><option value="16">16 px</option>
+          <option value="18">18 px</option><option value="20">20 px</option>
+        </select>
+      </label>
+    </div>
     
     <!-- PANEL DE STICKERS -->
     <div class="panel-content" id="panelStickers">
@@ -706,13 +725,7 @@ input[type=range]:focus { outline: none; }
       
       <button class="icon-btn" id="btnPhoto" onclick="document.getElementById('photoInput').click()" style="width:40px;height:40px;font-size:19px;background:transparent;border:none;display:none">📷</button>
       <button class="icon-btn" id="btnSticker" onclick="toggleStickerPanel()" style="width:40px;height:40px;font-size:19px;background:transparent;border:none;display:none">🎨</button>
-      <select id="messageFont" class="message-font-select" aria-label="Tipografía del mensaje" title="Tipografía de este mensaje">
-        <option value="nanum-gothic" data-i18n="chat.font_default">Nanum Gothic</option>
-        <option value="times" data-i18n="chat.font_times">Times New Roman</option>
-        <option value="myeongjo" data-i18n="chat.font_myeongjo">Nanum Myeongjo</option>
-        <option value="pen-script" data-i18n="chat.font_pen">Nanum Pen Script</option>
-        <option value="hanna" data-i18n="chat.font_hanna">Hanna</option>
-      </select>
+      <button class="icon-btn message-style-btn" id="messageStyleToggle" type="button" aria-label="Formato del mensaje" aria-expanded="false" onclick="toggleMessageStylePanel()">Aa</button>
       <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500" data-i18n-placeholder="chat.input_ph">
       <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
@@ -980,11 +993,14 @@ const TRANSLATIONS = {
     "main.settings_sub": "Ajustes generales",
     "chat.searching_stickers": "Buscando stickers...",
     "chat.input_ph": "Escribe un mensaje...",
-    "chat.font_default": "Nanum Gothic",
+    "chat.style_panel": "Formato del mensaje",
+    "chat.font_label": "Fuente",
+    "chat.size_label": "Tamaño",
+    "chat.font_default": "Nanum Gothic Regular",
     "chat.font_times": "Times New Roman",
     "chat.font_myeongjo": "Nanum Myeongjo",
     "chat.font_pen": "Nanum Pen Script",
-    "chat.font_hanna": "Hanna",
+    "chat.font_hanna": "BM Hanna",
     "calls.tab_history": "Historial",
     "calls.tab_contacts": "Contactos",
     "status.title": "Perfil",
@@ -1038,11 +1054,14 @@ const TRANSLATIONS = {
     "main.settings_sub": "General settings",
     "chat.searching_stickers": "Searching stickers...",
     "chat.input_ph": "Type a message...",
-    "chat.font_default": "Nanum Gothic",
+    "chat.style_panel": "Message formatting",
+    "chat.font_label": "Font",
+    "chat.size_label": "Size",
+    "chat.font_default": "Nanum Gothic Regular",
     "chat.font_times": "Times New Roman",
     "chat.font_myeongjo": "Nanum Myeongjo",
     "chat.font_pen": "Nanum Pen Script",
-    "chat.font_hanna": "Hanna",
+    "chat.font_hanna": "BM Hanna",
     "calls.tab_history": "History",
     "calls.tab_contacts": "Contacts",
     "status.title": "Profile",
@@ -1083,6 +1102,10 @@ function applyLanguage(lang) {
     if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
       el.placeholder = TRANSLATIONS[lang][key];
     }
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria-label');
+    if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) el.setAttribute('aria-label', TRANSLATIONS[lang][key]);
   });
 }
 
@@ -1700,18 +1723,23 @@ function chatBack(){
 
 const MESSAGE_FONT_CLASSES = new Set(['times', 'myeongjo', 'pen-script', 'hanna']);
 const MESSAGE_FONT_CODES = { times: 1, myeongjo: 2, 'pen-script': 3, hanna: 4 };
+const MESSAGE_FONT_SIZES = [12, 14, 16, 18, 20];
 
-function encodeMessageText(text, font) {
-  const code = MESSAGE_FONT_CODES[font];
-  return code ? `\u2063${'\u200B'.repeat(code)}\u2063${text}` : text;
+function encodeMessageText(text, font, size) {
+  const fontCode = MESSAGE_FONT_CODES[font] || 0;
+  const sizeIndex = MESSAGE_FONT_SIZES.indexOf(size);
+  const sizeCode = sizeIndex >= 0 ? sizeIndex + 1 : 2;
+  if(!fontCode && sizeCode === 2) return text;
+  return `\u2063${'\u200B'.repeat(fontCode)}\u200C${'\u200B'.repeat(sizeCode)}\u2063${text}`;
 }
 
 function decodeMessageText(value) {
   const text = String(value || '');
-  const match = text.match(/^\u2063([\u200B]{1,4})\u2063/);
-  if(!match) return { text, font: 'nanum-gothic' };
+  const match = text.match(/^\u2063([\u200B]{0,4})(?:\u200C([\u200B]{1,5}))?\u2063/);
+  if(!match || (!match[1].length && !match[2])) return { text, font: 'nanum-gothic', size: 14 };
   const font = Object.keys(MESSAGE_FONT_CODES).find(key => MESSAGE_FONT_CODES[key] === match[1].length) || 'nanum-gothic';
-  return { text: text.slice(match[0].length), font };
+  const size = match[2] ? MESSAGE_FONT_SIZES[match[2].length - 1] || 14 : 14;
+  return { text: text.slice(match[0].length), font, size };
 }
 
 function renderMessages(msgs){
@@ -1744,7 +1772,7 @@ function renderMessages(msgs){
     else {
       const decoded = decodeMessageText(m.text);
       const messageFont = MESSAGE_FONT_CLASSES.has(decoded.font) ? ` font-${decoded.font}` : '';
-      content = `<div class="bubble ${mine ? 'mine' : ''}${messageFont}">${esc(decoded.text)}</div>`;
+      content = `<div class="bubble ${mine ? 'mine' : ''}${messageFont}" style="font-size:${decoded.size}px">${esc(decoded.text)}</div>`;
     }
     if(mine){
       html += `<div class="msg-row mine${gap}"><div class="msg-col">${content}<div class="msg-time">${fmtTime(m.createdAt)}</div></div></div>`;
@@ -1809,13 +1837,16 @@ async function sendMessage(){
   const text = input.value.trim();
   if(!text || !state.currentChat || !state.profile) return;
   const font = MESSAGE_FONT_CLASSES.has($('messageFont')?.value) ? $('messageFont').value : 'nanum-gothic';
+  const selectedSize = Number($('messageSize')?.value);
+  const size = MESSAGE_FONT_SIZES.includes(selectedSize) ? selectedSize : 14;
   input.value = '';
   try {
     await addDoc(collection(db, 'chats', state.currentChat, 'messages'), {
       senderId: state.user.uid, senderName: state.profile.name, senderAvatarUrl: state.profile.avatarUrl || null,
-      senderColor: state.profile.color, text: encodeMessageText(text, font), type: 'text', createdAt: Date.now()
+      senderColor: state.profile.color, text: encodeMessageText(text, font, size), type: 'text', createdAt: Date.now()
     });
     if($('messageFont')) $('messageFont').value = 'nanum-gothic';
+    if($('messageSize')) $('messageSize').value = '14';
     closeStickerPanel();
   } catch(e){ alert('No se pudo enviar el mensaje.'); input.value = text; }
 }
@@ -1883,16 +1914,31 @@ if($('chatInput')) {
 }
 
 function toggleStickerPanel(){
+  closeMessageStylePanel();
   state.stickersOpen = !state.stickersOpen;
   const panel = $('panelStickers');
   if (!panel) return;
   if (state.stickersOpen) { panel.classList.add('active'); scrollBottom(); } 
   else { panel.classList.remove('active'); }
 }
+function toggleMessageStylePanel(){
+  const panel = $('messageStylePanel');
+  if(!panel) return;
+  const open = !panel.classList.contains('active');
+  if(open) closeStickerPanel();
+  panel.classList.toggle('active', open);
+  $('messageStyleToggle')?.setAttribute('aria-expanded', String(open));
+  if(open) scrollBottom();
+}
+function closeMessageStylePanel(){
+  $('messageStylePanel')?.classList.remove('active');
+  $('messageStyleToggle')?.setAttribute('aria-expanded', 'false');
+}
 function closeStickerPanel(){ 
   state.stickersOpen = false; 
   const panel = $('panelStickers');
   if(panel) panel.classList.remove('active'); 
+  closeMessageStylePanel();
 }
 
 async function cargarStickersAuto() {
@@ -2381,6 +2427,7 @@ window.callFromChat = callFromChat;
 window.statusBack = statusBack;
 window.logout = logout; 
 window.toggleStickerPanel = toggleStickerPanel; 
+window.toggleMessageStylePanel = toggleMessageStylePanel;
 window.switchSettingsTab = switchSettingsTab;
 window.toggleNotifGroup = toggleNotifGroup;
 window.toggleNotifPrivate = toggleNotifPrivate;
