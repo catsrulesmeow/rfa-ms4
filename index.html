@@ -177,8 +177,8 @@ body{
   gap:10px;padding:0 10px;overflow-x:auto;scrollbar-width:none;
 }
 .story-row::-webkit-scrollbar{display:none;}
-.home-member{box-sizing:border-box;width:42px;height:56px;flex:0 0 42px;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;overflow:hidden;}
-.home-member img{display:block;width:42px;height:56px;object-fit:cover;object-position:center;}
+.home-member{box-sizing:border-box;display:block;width:48px;height:48px;flex:0 0 48px;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;overflow:hidden;}
+.home-member img{display:block;width:48px;height:48px;object-fit:cover;object-position:center;}
 .home-member:active{transform:scale(.94);}
 .home-orb{
   position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -211,22 +211,14 @@ body{
 .home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
 .home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:3;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
 .home-greeting{
-  position:absolute;left:10px;right:10px;bottom:8px;height:90px;display:flex;align-items:flex-end;gap:0;
-  padding:0;background:transparent;
+  position:absolute;left:20px;right:20px;bottom:18px;height:52px;display:flex;align-items:center;gap:5px;
+  padding:3px 6px;background:#3b3b3b;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.3);
 }
-.home-greeting-chibi{display:block;width:62px;height:62px;flex:0 0 62px;object-fit:contain;object-position:center bottom;border-radius:0;}
-.home-greeting-bubbles{position:relative;width:min(225px,calc(100vw - 92px));height:90px;flex:0 1 225px;overflow:hidden;}
-.home-greeting-frame{position:absolute;width:474px;height:283px;max-width:none;left:0;top:-183px;pointer-events:none;}
-.home-greeting-copy{position:absolute;font-family:'Nanum Gothic',sans-serif;font-weight:400;line-height:1.14;overflow:hidden;}
-.home-greeting-ko{left:29px;top:25px;width:77px;height:58px;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;text-align:center;}
-.home-greeting-es{left:126px;top:8px;width:83px;height:72px;color:#222;font-size:7.5px;display:flex;align-items:center;justify-content:center;text-align:center;}
-@media(max-width:340px){
-  .home-greeting{left:4px;right:4px;}
-  .home-greeting-chibi{width:54px;height:54px;flex-basis:54px;}
-  .home-greeting-bubbles{width:calc(100vw - 70px);}
-  .home-greeting-frame{transform:scale(.88);transform-origin:top left;}
-  .home-greeting-ko{left:24px;width:70px;}
-  .home-greeting-es{left:111px;width:74px;}
+.home-greeting-chibi{display:block;width:58px;height:48px;flex:0 0 58px;object-fit:contain;object-position:center bottom;border-radius:0;}
+.home-greeting-copy{
+  flex:1;min-width:0;height:42px;padding:4px 7px;border:1.5px solid #4bd3c0;border-radius:8px;
+  color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:11px;font-weight:400;
+  line-height:1.25;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #333;
 }
 
 /* ========= CHAT ========= */
@@ -733,11 +725,7 @@ input[type=range]:focus { outline: none; }
 
       <div class="home-greeting" role="status" aria-label="Bienvenida a RFA">
         <img class="home-greeting-chibi" id="homeGreetingChibi" src="assets/home-greetings/blonde.png" alt="Chibi de bienvenida">
-        <div class="home-greeting-bubbles">
-          <img class="home-greeting-frame" src="assets/home-greetings/greeting-frame.png" alt="">
-          <span class="home-greeting-copy home-greeting-ko" id="homeGreetingKo">RFA에 오신 것을 환영합니다!</span>
-          <span class="home-greeting-copy home-greeting-es" id="homeGreetingEs">¡Te damos la bienvenida a RFA!</span>
-        </div>
+        <div class="home-greeting-copy"><span id="homeGreetingKo">RFA에 오신 것을 환영합니다!</span><span id="homeGreetingEs">¡Te damos la bienvenida a RFA!</span></div>
       </div>
     </div>
   </section>
