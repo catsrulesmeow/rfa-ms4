@@ -211,17 +211,20 @@ body{
 .home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
 .home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:3;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
 .home-greeting{
-  position:absolute;left:12px;right:12px;bottom:18px;height:78px;display:flex;align-items:center;gap:5px;
+  position:absolute;left:12px;right:12px;bottom:18px;height:96px;display:flex;align-items:center;gap:5px;
   padding:3px 6px;background:#3b3b3b;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.3);
 }
 .home-greeting-chibi{display:block;width:58px;height:56px;flex:0 0 58px;object-fit:contain;object-position:center;border-radius:0;}
 .home-greeting-copy{
-  flex:1;min-width:0;height:70px;padding:3px 6px;border:1.5px solid #4bd3c0;border-radius:8px;
-  color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:11.2px;font-weight:400;
-  line-height:1.08;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #333;overflow-wrap:anywhere;
+  flex:1;min-width:0;height:88px;padding:3px 6px;border:1.5px solid #4bd3c0;border-radius:8px;
+  color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:12px;font-weight:400;
+  line-height:1.08;display:flex;flex-direction:column;justify-content:center;text-shadow:none;overflow-wrap:anywhere;
 }
 .home-greeting-copy span{display:block;width:100%;font-family:'Nanum Gothic',sans-serif;font-weight:400;}
-@media(max-width:340px){.home-greeting-copy{font-size:10.2px;line-height:1.05;}}
+@keyframes greeting-type-in{to{opacity:1;}}
+.home-greeting-copy .greeting-char{display:inline;width:auto;opacity:0;animation:greeting-type-in .01s steps(1,end) forwards;text-shadow:none;}
+@media(max-width:340px){.home-greeting-copy{font-size:11px;line-height:1.05;}}
+@media(prefers-reduced-motion:reduce){.home-greeting-copy .greeting-char{opacity:1;animation:none;}}
 
 /* ========= CHAT ========= */
 .chat-head{display:flex;align-items:center;gap:11px;flex:1;min-width:0;}
@@ -1661,8 +1664,8 @@ function setHomeGreetingCharacter(){
   if(portrait){ portrait.src = homeGreetingCharacter.src; portrait.alt = homeGreetingCharacter.label; }
   const korean = $('homeGreetingKo');
   const spanish = $('homeGreetingEs');
-  if(korean) korean.textContent = homeGreetingCharacter.ko;
-  if(spanish) spanish.textContent = homeGreetingCharacter.es;
+  const koreanDuration = animateGreetingText(korean, homeGreetingCharacter.ko, 0);
+  animateGreetingText(spanish, homeGreetingCharacter.es, koreanDuration + 0.12);
   const audio = $('homeGreetingAudio');
   if(audio){
     audio.pause();
@@ -1671,6 +1674,22 @@ function setHomeGreetingCharacter(){
     if(homeGreetingCharacter.audio) audio.src = homeGreetingCharacter.audio;
     audio.load();
   }
+}
+
+function animateGreetingText(element,text,delayStart){
+  if(!element) return 0;
+  const characters = Array.from(text);
+  element.replaceChildren();
+  element.setAttribute('aria-label',text);
+  characters.forEach((character,index) => {
+    const letter = document.createElement('span');
+    letter.className = 'greeting-char';
+    letter.setAttribute('aria-hidden','true');
+    letter.textContent = character;
+    letter.style.animationDelay = `${delayStart + index * 0.03}s`;
+    element.appendChild(letter);
+  });
+  return characters.length * 0.03;
 }
 
 function playHomeGreetingAudio(){
