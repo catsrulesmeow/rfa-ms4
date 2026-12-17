@@ -182,7 +182,7 @@ body{
 }
 .story-row::-webkit-scrollbar{display:none;}
 .home-member{box-sizing:border-box;display:block;width:49px;height:49px;flex:0 0 49px;padding:0;border:0;border-radius:0;background:#595b5a;cursor:pointer;overflow:hidden;}
-.home-member.has-status{background:#55c800;}
+.home-member.has-unseen-update{background:#55c800;}
 .home-member img{display:block;width:49px;height:49px;object-fit:cover;object-position:center;}
 .home-member:active{transform:scale(.94);}
 .home-orb{
@@ -1735,13 +1735,23 @@ function getHomeMemberIcon(user, index) {
   return HOME_MEMBER_ICON_FILES[Math.abs(hash) % HOME_MEMBER_ICON_FILES.length].src;
 }
 
-function hasUpdatedHomeStatus(user){
-  const status = String(user.status || '').trim().toLocaleLowerCase();
-  return Boolean(status && ![
-    'sin estado',
-    'no status',
-    '¡hola! acabo de unirme a aurora ✨'
-  ].includes(status));
+function profileUpdateSeenKey(userId){
+  return `rfa_profile_update_seen:${state.user?.uid || 'guest'}:${userId}`;
+}
+
+function hasUnseenProfileUpdate(user){
+  if(!state.user || user.uid === state.user.uid) return false;
+  const updatedAt = Number(user.profileUpdatedAt || 0);
+  if(!updatedAt) return false;
+  try { return updatedAt > Number(localStorage.getItem(profileUpdateSeenKey(user.uid)) || 0); }
+  catch(e) { return true; }
+}
+
+function markProfileUpdateSeen(userId){
+  if(!state.user || userId === state.user.uid) return;
+  const updatedAt = Number(state.allUsers[userId]?.profileUpdatedAt || 0);
+  if(!updatedAt) return;
+  try { localStorage.setItem(profileUpdateSeenKey(userId), String(updatedAt)); } catch(e) {}
 }
 
 function updateMainClock(){
@@ -1759,10 +1769,10 @@ function renderMain(){
 
   if($('storyRow')) {
     $('storyRow').innerHTML = usersToDisplay.map((u,index) => {
-      const hasStatus = hasUpdatedHomeStatus(u);
-      const statusLabel = hasStatus ? ' — Estado actualizado' : '';
+      const hasUpdate = hasUnseenProfileUpdate(u);
+      const updateLabel = hasUpdate ? ' — Perfil actualizado' : '';
       return `
-      <button class="home-member${hasStatus ? ' has-status' : ''}" type="button" onclick="handleUserClick('${esc(u.uid)}')" aria-label="${esc(u.name || 'Miembro de RFA')}${statusLabel}" title="${esc(u.name || 'Miembro de RFA')}${statusLabel}">
+      <button class="home-member${hasUpdate ? ' has-unseen-update' : ''}" type="button" onclick="handleUserClick('${esc(u.uid)}')" aria-label="${esc(u.name || 'Miembro de RFA')}${updateLabel}" title="${esc(u.name || 'Miembro de RFA')}${updateLabel}">
         <img src="${getHomeMemberIcon(u,index)}" alt="">
       </button>
     `;
@@ -1780,6 +1790,7 @@ window.handleUserClick = (uid) => {
     renderEditProfile();
     go('screen-edit-profile');
   } else {
+    markProfileUpdateSeen(uid);
     openStatus(uid);
   }
 };
@@ -2551,12 +2562,14 @@ async function saveProfile() {
   if($('profileStatusInput') && !$('profileStatusInput').classList.contains('profile-editor-hidden')) finishProfileFieldEdit('status');
   const name = $('setName').value.trim(); const status = $('setStatus').value.trim();
   if(!name){ alert('El nombre no puede estar vacío.'); return; }
+  const profileUpdatedAt = Date.now();
   const updates = {
     name,
     status: status || 'Sin estado',
     avatarUrl: state.profile.avatarUrl || null,
     bannerUrl: state.profile.bannerUrl || null,
     panelColor: getPanelColor(state.profile.email, state.profile.panelColor),
+    profileUpdatedAt,
     lastSeen: Date.now()
   };
   try {
