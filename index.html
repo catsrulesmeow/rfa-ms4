@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#FFFBF5">
 <title>Aurora Messenger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,7 +41,7 @@ body{
   color:var(--text);overflow:hidden;
 }
 .phone{
-  position:relative;width:100%;max-width:420px;height:100dvh;
+  position:relative;width:100%;max-width:420px;height:100vh;height:100dvh;
   background-color: var(--bg);
   background-image: url('wallpapers/menu-bg.jpg');
   background-size: cover;
@@ -53,7 +53,7 @@ body{
     box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 30px 80px rgba(0,0,0,.5);}
 }
 
-.screen{position:absolute;inset:0;display:none;flex-direction:column;}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
 .screen.active{display:flex;animation:fade .3s ease;}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
@@ -72,7 +72,7 @@ body{
 #splash.active{z-index:2;}
 #loading.active{z-index:1;}
 .splash-fading{opacity:0;transition:opacity .65s ease;pointer-events:none;}
-.splash-image{display:block;width:100%;height:100%;object-fit:fill;}
+.splash-image{display:block;width:100%;height:100%;object-fit:contain;}
 .splash-inner{text-align:center;padding:0 30px;}
 .logo-orb{
   width:96px;height:96px;border-radius:50%;margin:0 auto 24px;
