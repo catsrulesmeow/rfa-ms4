@@ -203,9 +203,9 @@ body{
 .home-chatroom::after{inset:19px;border:1px solid rgba(255,255,255,.75);}
 .home-chat-curve{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);z-index:1;overflow:visible;pointer-events:none;}
 .home-chat-curve text{fill:#fff;font-family:'Nanum Gothic',sans-serif;font-size:10px;letter-spacing:.4px;}
-.home-chat-curve tspan{opacity:0;animation:home-title-letter .04s steps(1,end) forwards;}
+.home-welcome-line span{opacity:0;animation:home-title-letter .04s steps(1,end) forwards;}
 @keyframes home-title-letter{to{opacity:1;}}
-@media(prefers-reduced-motion:reduce){.home-chat-curve tspan{opacity:1;animation:none;}}
+@media(prefers-reduced-motion:reduce){.home-welcome-line span{opacity:1;animation:none;}}
 .home-chat-bubbles{position:relative;width:100px;height:67px;z-index:2;margin-top:17px;}
 .home-chat-bubbles svg{width:100%;height:100%;display:block;}
 .home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
@@ -706,7 +706,7 @@ input[type=range]:focus { outline: none; }
       <button class="home-settings-btn" aria-label="Abrir ajustes" onclick="go('settings')">⚙</button>
     </header>
     <div class="home-dashboard">
-      <div class="home-welcome-line">&gt;&gt;&gt;&gt;&gt;&gt;Welcome to Rika's Fundraising Association</div>
+      <div class="home-welcome-line" id="homeWelcomeLine" aria-label="&gt;&gt;&gt;&gt;&gt;&gt;Welcome to Rika's Fundraising Association"></div>
       <div class="story-row" id="storyRow" aria-label="Miembros de RFA"></div>
 
       <button class="home-orb home-orb-small home-call" type="button" aria-label="Llamadas" onclick="go('screen-calls')">
@@ -720,7 +720,7 @@ input[type=range]:focus { outline: none; }
       </button>
 
       <button class="home-orb home-chatroom" type="button" aria-label="Chat grupal" onclick="openGroupChat()">
-        <svg class="home-chat-curve" viewBox="0 0 182 182" aria-hidden="true"><defs><path id="homeChatCurve" d="M 20,99 A 71,71 0 0,1 162,99"/></defs><text><textPath id="homeChatTitle" href="#homeChatCurve" startOffset="50%" text-anchor="middle" textLength="165" lengthAdjust="spacingAndGlyphs"></textPath></text></svg>
+        <svg class="home-chat-curve" viewBox="0 0 182 182" aria-hidden="true"><defs><path id="homeChatCurve" d="M 20,99 A 71,71 0 0,1 162,99"/></defs><text><textPath href="#homeChatCurve" startOffset="50%" text-anchor="middle" textLength="165" lengthAdjust="spacingAndGlyphs">Rika's Fundraising Association</textPath></text></svg>
         <span class="home-chat-bubbles"><svg viewBox="0 0 100 67" aria-hidden="true"><path d="M5 8a7 7 0 0 1 7-7h48a7 7 0 0 1 7 7v23a7 7 0 0 1-7 7H32L17 49v-11h-5a7 7 0 0 1-7-7Z" fill="#fff"/><circle cx="23" cy="20" r="3.8" fill="#272727"/><circle cx="39" cy="20" r="3.8" fill="#272727"/><path d="M37 29a6 6 0 0 1 6-6h43a6 6 0 0 1 6 6v21a6 6 0 0 1-6 6h-5v9L66 56H43a6 6 0 0 1-6-6Z" fill="#fff"/><circle cx="53" cy="39" r="3.4" fill="#272727"/><circle cx="67" cy="39" r="3.4" fill="#272727"/><circle cx="81" cy="39" r="3.4" fill="#272727"/></svg></span>
         <span class="home-orb-label">CHATROOM</span>
         <span class="badge" id="groupBadge" style="display:none">0</span>
@@ -1538,7 +1538,7 @@ function startApp(){
   if(appStarted) return;
   appStarted = true;
   setHomeGreetingCharacter();
-  animateHomeChatTitle();
+  animateHomeWelcomeLine();
   go('main');
   playHomeGreetingAudio();
   subscribeUsers();
@@ -1648,7 +1648,7 @@ const HOME_MEMBER_ICON_BY_EMAIL = {
   'k0pas4@rfa.com': 'dark-hair'
 };
 const HOME_GREETING_CHARACTERS = [
-  { key:'blonde', label:'Chibi rubio', src:'assets/home-greetings/blonde.png', ko:'RFA에 오신 것을 환영합니다!', es:'¡Te damos la bienvenida a la RFA!', audio:'assets/home-greetings/audio/rika_cheritz.mp3' },
+  { key:'blonde', label:'Chibi rubio', src:'assets/home-greetings/blonde.png', ko:'RFA에 오신 것을 환영합니다!', es:'¡Te damos la bienvenida a la RFA!', audio:'assets/home-greetings/audio/Rika.mp3' },
   { key:'white-hair', label:'Chibi de cabello blanco', src:'assets/home-greetings/white-hair.png', ko:'말하고 싶지 않아요...', es:'No tengo ganas de hablar...', audio:'assets/home-greetings/audio/jumin_1am_2.mp3' },
   { key:'brown-hair', label:'Chibi castaño', src:'assets/home-greetings/brown-hair.png', ko:'도움을 드릴 수 있어서 기쁩니다!', es:'¡Encantada de poder ayudarte!', audio:'assets/home-greetings/audio/cardia.mp3' },
   { key:'dark-hair', label:'Chibi de cabello azul oscuro', src:'assets/home-greetings/dark-hair.png', ko:'안녕하세요! 어라? 아직 이른 시간인가...? 아...', es:'¡Buenas noches! ¿eh? ¿Qué aun es temprano...? Ahh...', audio:'assets/home-greetings/audio/yoosung_1am.mp3' }
@@ -1688,15 +1688,16 @@ function playHomeGreetingAudio(){
   });
 }
 
-function animateHomeChatTitle(){
-  const title = $('homeChatTitle');
-  if(!title) return;
-  title.replaceChildren();
-  Array.from("Rika's Fundraising Association").forEach((character,index) => {
-    const letter = document.createElementNS('http://www.w3.org/2000/svg','tspan');
+function animateHomeWelcomeLine(){
+  const line = $('homeWelcomeLine');
+  if(!line) return;
+  line.replaceChildren();
+  Array.from(">>>>>>Welcome to Rika's Fundraising Association").forEach((character,index) => {
+    const letter = document.createElement('span');
+    letter.setAttribute('aria-hidden','true');
     letter.textContent = character === ' ' ? '\u00a0' : character;
-    letter.style.animationDelay = `${index * 0.045}s`;
-    title.appendChild(letter);
+    letter.style.animationDelay = `${index * 0.055}s`;
+    line.appendChild(letter);
   });
 }
 
