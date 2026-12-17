@@ -72,6 +72,10 @@ body{
 #splash.active{z-index:2;}
 #loading.active{z-index:1;}
 .splash-fading{opacity:0;transition:opacity .65s ease;pointer-events:none;}
+#bootBlack.active{z-index:3;background:#000;animation:black-screen-in .55s ease forwards;}
+#bootBlack.black-fading{animation:black-screen-out .35s ease forwards;}
+@keyframes black-screen-in{from{opacity:0;}to{opacity:1;}}
+@keyframes black-screen-out{from{opacity:1;}to{opacity:0;}}
 .splash-image{display:block;width:100%;height:100%;object-fit:contain;}
 .splash-inner{text-align:center;padding:0 30px;}
 .logo-orb{
@@ -664,6 +668,8 @@ input[type=range]:focus { outline: none; }
   <section id="splash" class="screen active">
     <img class="splash-image" src="assets/splash.png" srcset="assets/splash@3x.png 3x" alt="Cheritz — pantalla de inicio">
   </section>
+
+  <section id="bootBlack" class="screen" aria-hidden="true"></section>
 
   <!-- LOADING -->
   <section id="loading" class="screen">
@@ -1434,15 +1440,26 @@ function go(id){
   updateMusicForCurrentScreen();
 }
 
-function transitionSplashToLoading(){
+function transitionSplashToLoading(onReady){
   const splash = $('splash');
   const loading = $('loading');
-  if(!splash?.classList.contains('active') || !loading){ go('loading'); return; }
-  loading.classList.add('active');
+  const black = $('bootBlack');
+  if(!splash?.classList.contains('active') || !loading || !black){ go('loading'); onReady?.(); return; }
+  black.classList.add('active');
+  splash.classList.add('splash-fading');
   closeStickerPanel();
-  updateMusicForCurrentScreen();
-  requestAnimationFrame(() => splash.classList.add('splash-fading'));
-  setTimeout(() => splash.classList.remove('active','splash-fading'), 700);
+  setTimeout(() => {
+    splash.classList.remove('active','splash-fading');
+    setTimeout(() => {
+      loading.classList.add('active');
+      updateMusicForCurrentScreen();
+      requestAnimationFrame(() => black.classList.add('black-fading'));
+      setTimeout(() => {
+        black.classList.remove('active','black-fading');
+        onReady?.();
+      }, 350);
+    }, 1000);
+  }, 650);
 }
 
 // ========= SPLASH + BOOT =========
@@ -1450,28 +1467,29 @@ window.addEventListener('load', () => {
   applyLanguage(state.settings.language);
 
   setTimeout(() => {
-    transitionSplashToLoading();
-    let p = 0;
-    const iv = setInterval(() => {
-      p += 18;
-      if(p > 100) p = 100;
-      if($('progressFill')) $('progressFill').style.width = p + '%';
-      if($('loadingSub')) $('loadingSub').textContent = p + '%';
-      
-      if(p < 30) { if($('loadingText')) $('loadingText').textContent = TRANSLATIONS[state.settings.language]["load.connect"]; }
-      else if(p < 60) { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? 'Cargando tu perfil...' : 'Loading your profile...'; }
-      else if(p < 90) { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? 'Sincronizando mensajes...' : 'Syncing messages...'; }
-      else { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? '¡Todo listo!' : 'All set!'; }
+    transitionSplashToLoading(() => {
+      let p = 0;
+      const iv = setInterval(() => {
+        p += 18;
+        if(p > 100) p = 100;
+        if($('progressFill')) $('progressFill').style.width = p + '%';
+        if($('loadingSub')) $('loadingSub').textContent = p + '%';
+        
+        if(p < 30) { if($('loadingText')) $('loadingText').textContent = TRANSLATIONS[state.settings.language]["load.connect"]; }
+        else if(p < 60) { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? 'Cargando tu perfil...' : 'Loading your profile...'; }
+        else if(p < 90) { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? 'Sincronizando mensajes...' : 'Syncing messages...'; }
+        else { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? '¡Todo listo!' : 'All set!'; }
 
-      if(p >= 100){
-        clearInterval(iv);
-        setTimeout(() => {
-          booted = true;
-          if(bootTarget === 'main' && state.profile) startApp();
-          else go('auth');
-        }, 450);
-      }
-    }, 220);
+        if(p >= 100){
+          clearInterval(iv);
+          setTimeout(() => {
+            booted = true;
+            if(bootTarget === 'main' && state.profile) startApp();
+            else go('auth');
+          }, 450);
+        }
+      }, 220);
+    });
   }, 2100);
 });
 
