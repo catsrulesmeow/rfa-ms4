@@ -221,6 +221,8 @@ body{
   padding:3px 6px;background:#3b3b3b;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.3);
 }
 .home-greeting-chibi{display:block;width:40px;height:38px;flex:0 0 40px;object-fit:contain;object-position:center;border-radius:0;}
+.home-greeting-chibi[data-character="brown-hair"]{transform:scale(1.12);}
+.home-greeting-chibi[data-character="dark-hair"]{transform:scale(1.25);}
 .home-greeting-copy{
   flex:1;min-width:0;height:56px;padding:3px 6px;border:1.5px solid #4bd3c0;border-radius:8px;
   color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:10px;font-weight:400;
@@ -1668,7 +1670,7 @@ function setHomeGreetingCharacter(){
   homeGreetingCharacter = choices[Math.floor(Math.random() * choices.length)] || HOME_GREETING_CHARACTERS[0];
   try { localStorage.setItem('rfa_last_home_greeting', homeGreetingCharacter.key); } catch(e) {}
   const portrait = $('homeGreetingChibi');
-  if(portrait){ portrait.src = homeGreetingCharacter.src; portrait.alt = homeGreetingCharacter.label; }
+  if(portrait){ portrait.src = homeGreetingCharacter.src; portrait.alt = homeGreetingCharacter.label; portrait.dataset.character = homeGreetingCharacter.key; }
   homeGreetingTextTimers.forEach(timer => clearTimeout(timer));
   homeGreetingTextTimers = [];
   const korean = $('homeGreetingKo');
