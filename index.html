@@ -214,15 +214,13 @@ body{
   position:absolute;left:12px;right:12px;bottom:18px;height:78px;display:flex;align-items:center;gap:5px;
   padding:3px 6px;background:#3b3b3b;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.3);
 }
-.home-greeting-chibi{display:block;width:58px;height:56px;flex:0 0 58px;object-fit:contain;object-position:center bottom;border-radius:0;}
+.home-greeting-chibi{display:block;width:58px;height:56px;flex:0 0 58px;object-fit:contain;object-position:center;border-radius:0;}
 .home-greeting-copy{
   flex:1;min-width:0;height:70px;padding:3px 6px;border:1.5px solid #4bd3c0;border-radius:8px;
   color:#eee;background:rgba(90,90,90,.8);font-family:'Nanum Gothic',sans-serif;font-size:11.2px;font-weight:400;
   line-height:1.08;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #333;overflow-wrap:anywhere;
 }
-.home-greeting-copy span{display:block;width:100%;}
-.home-greeting-audio{width:27px;height:34px;flex:0 0 27px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;}
-.home-greeting-audio svg{width:22px;height:22px;display:block;}
+.home-greeting-copy span{display:block;width:100%;font-family:'Nanum Gothic',sans-serif;font-weight:400;}
 @media(max-width:340px){.home-greeting-copy{font-size:10.2px;line-height:1.05;}}
 
 /* ========= CHAT ========= */
@@ -730,9 +728,6 @@ input[type=range]:focus { outline: none; }
       <div class="home-greeting" role="status" aria-label="Bienvenida a RFA">
         <img class="home-greeting-chibi" id="homeGreetingChibi" src="assets/home-greetings/blonde.png" alt="Chibi de bienvenida">
         <div class="home-greeting-copy"><span id="homeGreetingKo">RFA에 오신 것을 환영합니다!</span><span id="homeGreetingEs">¡Te damos la bienvenida a RFA!</span></div>
-        <button class="home-greeting-audio" id="homeGreetingAudioButton" type="button" aria-label="Reproducir saludo en coreano" title="Reproducir saludo en coreano" onclick="playHomeGreetingAudio()" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z" fill="currentColor"/><path d="M15 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </button>
         <audio id="homeGreetingAudio" preload="auto" hidden></audio>
       </div>
     </div>
@@ -1669,14 +1664,13 @@ function setHomeGreetingCharacter(){
   if(korean) korean.textContent = homeGreetingCharacter.ko;
   if(spanish) spanish.textContent = homeGreetingCharacter.es;
   const audio = $('homeGreetingAudio');
-  const audioButton = $('homeGreetingAudioButton');
   if(audio){
     audio.pause();
+    audio.volume = 0.5;
     audio.removeAttribute('src');
     if(homeGreetingCharacter.audio) audio.src = homeGreetingCharacter.audio;
     audio.load();
   }
-  if(audioButton) audioButton.hidden = !homeGreetingCharacter.audio;
 }
 
 function playHomeGreetingAudio(){
@@ -2645,7 +2639,6 @@ window.changeSfxVolume = changeSfxVolume;
 window.changeLanguage = changeLanguage;
 window.handleUserClick = handleUserClick;
 window.saveProfile = saveProfile;
-window.playHomeGreetingAudio = playHomeGreetingAudio;
 window.uploadAvatar = uploadAvatar;
 window.uploadBanner = uploadBanner;
 </script>
