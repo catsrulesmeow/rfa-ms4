@@ -1741,15 +1741,22 @@ function profileUpdateSeenKey(userId){
 
 function hasUnseenProfileUpdate(user){
   if(!state.user || user.uid === state.user.uid) return false;
-  const updatedAt = Number(user.profileUpdatedAt || 0);
+  const updatedAt = Number(user.lastSeen || 0);
   if(!updatedAt) return false;
-  try { return updatedAt > Number(localStorage.getItem(profileUpdateSeenKey(user.uid)) || 0); }
-  catch(e) { return true; }
+  try {
+    const key = profileUpdateSeenKey(user.uid);
+    const seenAt = localStorage.getItem(key);
+    if(seenAt === null){
+      localStorage.setItem(key, String(updatedAt));
+      return false;
+    }
+    return updatedAt > Number(seenAt || 0);
+  } catch(e) { return false; }
 }
 
 function markProfileUpdateSeen(userId){
   if(!state.user || userId === state.user.uid) return;
-  const updatedAt = Number(state.allUsers[userId]?.profileUpdatedAt || 0);
+  const updatedAt = Number(state.allUsers[userId]?.lastSeen || 0);
   if(!updatedAt) return;
   try { localStorage.setItem(profileUpdateSeenKey(userId), String(updatedAt)); } catch(e) {}
 }
@@ -2562,15 +2569,14 @@ async function saveProfile() {
   if($('profileStatusInput') && !$('profileStatusInput').classList.contains('profile-editor-hidden')) finishProfileFieldEdit('status');
   const name = $('setName').value.trim(); const status = $('setStatus').value.trim();
   if(!name){ alert('El nombre no puede estar vacío.'); return; }
-  const profileUpdatedAt = Date.now();
+  const profileSavedAt = Date.now();
   const updates = {
     name,
     status: status || 'Sin estado',
     avatarUrl: state.profile.avatarUrl || null,
     bannerUrl: state.profile.bannerUrl || null,
     panelColor: getPanelColor(state.profile.email, state.profile.panelColor),
-    profileUpdatedAt,
-    lastSeen: Date.now()
+    lastSeen: profileSavedAt
   };
   try {
     await updateDoc(doc(db, 'users', state.user.uid), updates); 
