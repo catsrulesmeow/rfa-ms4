@@ -1677,7 +1677,7 @@ function setHomeGreetingCharacter(){
   const audio = $('homeGreetingAudio');
   if(audio){
     audio.pause();
-    audio.volume = 0.5;
+    audio.volume = 0.3;
     audio.removeAttribute('src');
     if(homeGreetingCharacter.audio) audio.src = homeGreetingCharacter.audio;
     audio.load();
