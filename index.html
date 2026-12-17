@@ -181,8 +181,9 @@ body{
   gap:10px;padding:0 10px;overflow-x:auto;scrollbar-width:none;
 }
 .story-row::-webkit-scrollbar{display:none;}
-.home-member{box-sizing:border-box;display:block;width:48px;height:48px;flex:0 0 48px;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;overflow:hidden;}
-.home-member img{display:block;width:48px;height:48px;object-fit:cover;object-position:center;}
+.home-member{box-sizing:border-box;display:block;width:49px;height:49px;flex:0 0 49px;padding:0;border:0;border-radius:0;background:#595b5a;cursor:pointer;overflow:hidden;}
+.home-member.has-status{background:#55c800;}
+.home-member img{display:block;width:49px;height:49px;object-fit:cover;object-position:center;}
 .home-member:active{transform:scale(.94);}
 .home-orb{
   position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -1729,7 +1730,18 @@ function getHomeMemberIcon(user, index) {
     const assigned = HOME_MEMBER_ICON_FILES.find(icon => icon.key === chosenKey);
     if(assigned) return assigned.src;
   }
-  return HOME_MEMBER_ICON_FILES[index % HOME_MEMBER_ICON_FILES.length].src;
+  let hash = 0;
+  for(let i=0;i<email.length;i++) hash = (hash * 31 + email.charCodeAt(i)) | 0;
+  return HOME_MEMBER_ICON_FILES[Math.abs(hash) % HOME_MEMBER_ICON_FILES.length].src;
+}
+
+function hasUpdatedHomeStatus(user){
+  const status = String(user.status || '').trim().toLocaleLowerCase();
+  return Boolean(status && ![
+    'sin estado',
+    'no status',
+    '¡hola! acabo de unirme a aurora ✨'
+  ].includes(status));
 }
 
 function updateMainClock(){
@@ -1746,11 +1758,15 @@ function renderMain(){
     .sort((a,b) => String(a.email || a.name || '').trim().toLowerCase().localeCompare(String(b.email || b.name || '').trim().toLowerCase()));
 
   if($('storyRow')) {
-    $('storyRow').innerHTML = usersToDisplay.map((u,index) => `
-      <button class="home-member" type="button" onclick="handleUserClick('${esc(u.uid)}')" aria-label="${esc(u.name || 'Miembro de RFA')}" title="${esc(u.name || 'Miembro de RFA')}">
+    $('storyRow').innerHTML = usersToDisplay.map((u,index) => {
+      const hasStatus = hasUpdatedHomeStatus(u);
+      const statusLabel = hasStatus ? ' — Estado actualizado' : '';
+      return `
+      <button class="home-member${hasStatus ? ' has-status' : ''}" type="button" onclick="handleUserClick('${esc(u.uid)}')" aria-label="${esc(u.name || 'Miembro de RFA')}${statusLabel}" title="${esc(u.name || 'Miembro de RFA')}${statusLabel}">
         <img src="${getHomeMemberIcon(u,index)}" alt="">
       </button>
-    `).join('');
+    `;
+    }).join('');
   }
     
   const gb = $('groupBadge');
