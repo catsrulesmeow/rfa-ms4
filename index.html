@@ -216,7 +216,7 @@ body{
 .home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
 .home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:3;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
 .home-greeting{
-  position:absolute;left:12px;right:12px;bottom:18px;height:64px;display:flex;align-items:center;gap:5px;
+  position:absolute;left:12px;right:12px;bottom:38px;height:64px;display:flex;align-items:center;gap:5px;
   padding:3px 6px;background:#3b3b3b;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.3);
 }
 .home-greeting-chibi{display:block;width:40px;height:38px;flex:0 0 40px;object-fit:contain;object-position:center;border-radius:0;}
@@ -1421,7 +1421,12 @@ function go(id){
   const target = $(id);
   if (target) target.classList.add('active');
   
-  if(id==='main') renderMain();
+  if(id==='main'){
+    renderMain();
+    setHomeGreetingCharacter();
+    animateHomeWelcomeLine();
+    playHomeGreetingAudio();
+  }
   if(id==='screen-private') renderPrivateList();
   if(id==='screen-calls'){ renderCalls(); loadCalls(); }
   if(id==='settings') renderSettings();
@@ -1539,10 +1544,7 @@ function showErr(msg){ $('authError').textContent = msg; $('authError').style.di
 function startApp(){
   if(appStarted) return;
   appStarted = true;
-  setHomeGreetingCharacter();
-  animateHomeWelcomeLine();
   go('main');
-  playHomeGreetingAudio();
   subscribeUsers();
   subscribeGroup();
   subscribePresence();
