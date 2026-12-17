@@ -86,7 +86,7 @@ body{
 .logo-sub{ font-family:'Gaegu',cursive; letter-spacing:5px;font-size:15px;color:var(--text2);margin:6px 0 0;font-weight:700; }
 
 /* ========= LOADING ========= */
-#loading{align-items:center;justify-content:center;background:#000 url('assets/loading-screen.png') center/contain no-repeat;isolation:isolate;}
+#loading{align-items:center;justify-content:center;background:#000 url('assets/loading-screen.png') center bottom/cover no-repeat;isolation:isolate;}
 .loading-envelope{position:absolute;left:50%;top:75%;width:72px;height:72px;object-fit:contain;transform:translateX(-50%);mix-blend-mode:screen;}
 .spinner{
   width:54px;height:54px;border-radius:50%;margin:0 auto 26px;
@@ -662,7 +662,7 @@ input[type=range]:focus { outline: none; }
 
   <!-- SPLASH -->
   <section id="splash" class="screen active">
-    <img class="splash-image" src="assets/splash.png" alt="Cheritz — pantalla de inicio">
+    <img class="splash-image" src="assets/splash.png" srcset="assets/splash@3x.png 3x" alt="Cheritz — pantalla de inicio">
   </section>
 
   <!-- LOADING -->
