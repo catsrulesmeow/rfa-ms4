@@ -206,14 +206,8 @@ body{
 .home-orb:active{transform:scale(.96);}
 .home-orb-small{width:108px;height:108px;}
 .home-call{top:23.2%;right:8%;border:0;background:transparent;padding:0;}
-.home-call::before{
-  display:block;inset:0;z-index:2;border:1px solid transparent;
-  background:conic-gradient(from 0deg,transparent 0deg 275deg,rgba(255,255,255,.16) 300deg,rgba(255,255,255,.95) 326deg,rgba(255,255,255,.2) 350deg,transparent 360deg);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
-  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
-  filter:drop-shadow(0 0 2px rgba(82,255,239,.45));mix-blend-mode:screen;animation:home-call-orbit 20s linear infinite;
-}
-.home-call::after{display:none;}
+.home-call::before,.home-call::after{display:none;}
+.home-call-orbit{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;transform-origin:center;animation:home-call-orbit 20s linear infinite;}
 @keyframes home-call-orbit{to{transform:rotate(360deg);}}
 .home-call-art{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;}
 .home-message{top:36.4%;left:7.5%;}
@@ -685,7 +679,7 @@ input[type=range]:focus { outline: none; }
   <!-- LOADING -->
   <section id="loading" class="screen">
     <img class="loading-envelope" src="assets/loading-envelope.gif" alt="" aria-hidden="true">
-    <audio id="loadingAudio" preload="auto" hidden></audio>
+    <audio id="loadingAudio" src="assets/loading-mysterious-messenger.mp3" preload="auto" hidden></audio>
   </section>
 
   <!-- AUTH -->
@@ -732,7 +726,8 @@ input[type=range]:focus { outline: none; }
       <div class="story-row" id="storyRow" aria-label="Miembros de RFA"></div>
 
       <button class="home-orb home-orb-small home-call" type="button" aria-label="Llamadas" onclick="go('screen-calls')">
-        <img class="home-call-art" src="assets/home-call/call-button.png" alt="" aria-hidden="true">
+        <img class="home-call-art" src="assets/home-call/call-button-base.png" alt="" aria-hidden="true">
+        <img class="home-call-orbit" src="assets/home-call/call-button-orbit.png" alt="" aria-hidden="true">
       </button>
 
       <button class="home-orb home-orb-small home-message" type="button" aria-label="Mensajes privados" onclick="go('screen-private')">
@@ -1507,26 +1502,20 @@ function playLoadingAudioForDuration(onEnded){
   const audio = $('loadingAudio');
   const loading = $('loading');
   const playDuration = 6500;
-  const fadeDuration = 800;
   if(!audio || !loading){ setTimeout(() => onEnded?.(), playDuration); return; }
 
   const configuredVolume = Number(state.settings.musicVolume);
   const baseVolume = state.settings.music && !state.settings.dnd && Number.isFinite(configuredVolume)
     ? Math.max(0, Math.min(1, configuredVolume))
     : 0;
-  audio.src = 'assets/loading-mysterious-messenger.mp3';
   audio.volume = baseVolume;
   audio.currentTime = 0;
-  audio.load();
 
   let finished = false;
-  let startedAt = 0;
-  let fadeTimer;
   let stopTimer;
   const finish = () => {
     if(finished) return;
     finished = true;
-    clearInterval(fadeTimer);
     clearTimeout(stopTimer);
     loading.removeEventListener('pointerdown', startAudio);
     audio.pause();
@@ -1544,16 +1533,7 @@ function playLoadingAudioForDuration(onEnded){
 
   loading.addEventListener('pointerdown', startAudio);
   startAudio();
-  startedAt = performance.now();
-  fadeTimer = setInterval(() => {
-    const elapsed = performance.now() - startedAt;
-    if(elapsed >= playDuration - fadeDuration){
-      const fadeProgress = Math.min(1, (elapsed - (playDuration - fadeDuration)) / fadeDuration);
-      audio.volume = baseVolume * (1 - fadeProgress);
-    }
-    if(elapsed >= playDuration) finish();
-  }, 40);
-  stopTimer = setTimeout(finish, playDuration + 100);
+  stopTimer = setTimeout(finish, playDuration);
 }
 
 function transitionSplashToLoading(onReady){
@@ -1569,10 +1549,12 @@ function transitionSplashToLoading(onReady){
     setTimeout(() => {
       loading.classList.add('active');
       updateMusicForCurrentScreen();
-      requestAnimationFrame(() => black.classList.add('black-fading'));
+      requestAnimationFrame(() => {
+        black.classList.add('black-fading');
+        onReady?.();
+      });
       setTimeout(() => {
         black.classList.remove('active','black-fading');
-        onReady?.();
       }, 800);
     }, 1000);
   }, 650);
