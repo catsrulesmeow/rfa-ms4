@@ -218,18 +218,18 @@ body{
 .home-orb-label{z-index:1;color:#fff;font-size:12px;line-height:1.1;text-shadow:0 1px 3px #000;}
 .home-chatroom{
   width:192px;height:192px;top:55%;left:50%;transform:translateX(-50%);
-  border:2px solid #00a895;background:rgba(15,15,15,.25);
+  border:0;background:transparent;padding:0;
 }
-.home-chatroom::before{inset:9px;border:2px solid rgba(255,255,255,.9);}
-.home-chatroom::after{inset:19px;border:1px solid rgba(255,255,255,.75);}
-.home-chat-curve{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);z-index:1;overflow:visible;pointer-events:none;}
-.home-chat-curve text{fill:#fff;font-family:'Nanum Gothic',sans-serif;font-size:10px;letter-spacing:.4px;}
+.home-chatroom::before,.home-chatroom::after{display:none;}
+.home-chatroom-art{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;}
+.home-chatroom-text-ring,.home-chatroom-orbit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;transform-origin:center;}
+.home-chatroom-text-ring{z-index:2;animation:home-chatroom-text-spin 32s linear infinite;}
+.home-chatroom-orbit{z-index:2;animation:home-chatroom-orbit-spin 20s linear infinite;}
+@keyframes home-chatroom-text-spin{to{transform:rotate(360deg);}}
+@keyframes home-chatroom-orbit-spin{to{transform:rotate(360deg);}}
 .home-welcome-line span{opacity:0;animation:home-title-letter .04s steps(1,end) forwards;}
 @keyframes home-title-letter{to{opacity:1;}}
 @media(prefers-reduced-motion:reduce){.home-welcome-line span{opacity:1;animation:none;}}
-.home-chat-bubbles{position:relative;width:100px;height:67px;z-index:2;margin-top:17px;}
-.home-chat-bubbles svg{width:100%;height:100%;display:block;}
-.home-chatroom .home-orb-label{font-size:14px;margin-top:-3px;}
 .home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:3;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
 .home-greeting{
   position:absolute;left:12px;right:12px;bottom:38px;height:64px;display:flex;align-items:center;gap:5px;
@@ -738,9 +738,9 @@ input[type=range]:focus { outline: none; }
       </button>
 
       <button class="home-orb home-chatroom" type="button" aria-label="Chat grupal" onclick="openGroupChat()">
-        <svg class="home-chat-curve" viewBox="0 0 182 182" aria-hidden="true"><defs><path id="homeChatCurve" d="M 20,99 A 71,71 0 0,1 162,99"/></defs><text><textPath href="#homeChatCurve" startOffset="50%" text-anchor="middle" textLength="165" lengthAdjust="spacingAndGlyphs">Rika's Fundraising Association</textPath></text></svg>
-        <span class="home-chat-bubbles"><svg viewBox="0 0 100 67" aria-hidden="true"><path d="M5 8a7 7 0 0 1 7-7h48a7 7 0 0 1 7 7v23a7 7 0 0 1-7 7H32L17 49v-11h-5a7 7 0 0 1-7-7Z" fill="#fff"/><circle cx="23" cy="20" r="3.8" fill="#272727"/><circle cx="39" cy="20" r="3.8" fill="#272727"/><path d="M37 29a6 6 0 0 1 6-6h43a6 6 0 0 1 6 6v21a6 6 0 0 1-6 6h-5v9L66 56H43a6 6 0 0 1-6-6Z" fill="#fff"/><circle cx="53" cy="39" r="3.4" fill="#272727"/><circle cx="67" cy="39" r="3.4" fill="#272727"/><circle cx="81" cy="39" r="3.4" fill="#272727"/></svg></span>
-        <span class="home-orb-label">CHATROOM</span>
+        <img class="home-chatroom-art" src="assets/home-chatroom/chatroom-button-base.png" alt="" aria-hidden="true">
+        <img class="home-chatroom-text-ring" src="assets/home-chatroom/chatroom-text-ring.png" alt="" aria-hidden="true">
+        <img class="home-chatroom-orbit" src="assets/home-chatroom/chatroom-outer-ring.png" alt="" aria-hidden="true">
         <span class="badge" id="groupBadge" style="display:none">0</span>
       </button>
 
