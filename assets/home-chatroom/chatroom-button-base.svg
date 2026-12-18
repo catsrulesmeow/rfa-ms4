@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 226">
+  <circle cx="113" cy="113" r="73" fill="#4a4a4a"/>
+  <circle cx="113" cy="113" r="66" fill="none" stroke="#fff" stroke-opacity=".82" stroke-width="1.2"/>
+  <g fill="#fff">
+    <path d="M67 78h54a7 7 0 0 1 7 7v24a7 7 0 0 1-7 7H92l-16 12v-12h-9a7 7 0 0 1-7-7V85a7 7 0 0 1 7-7z"/>
+    <path d="M111 96h43a7 7 0 0 1 7 7v21a7 7 0 0 1-7 7h-6v12l-16-12h-21a7 7 0 0 1-7-7v-21a7 7 0 0 1 7-7z"/>
+  </g>
+  <g fill="#292929"><circle cx="81" cy="95" r="4.1"/><circle cx="99" cy="95" r="4.1"/><circle cx="124" cy="111" r="3.7"/><circle cx="139" cy="111" r="3.7"/><circle cx="154" cy="111" r="3.7"/></g>
+  <text x="113" y="177" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="15">CHATROOM</text>
+</svg>

@@ -222,13 +222,11 @@ body{
 }
 .home-chatroom::before,.home-chatroom::after{display:none;}
 .home-chatroom-art{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;}
-.home-chatroom-white-outer,.home-chatroom-white-inner,.home-chatroom-text-ring,.home-chatroom-orbit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;}
+.home-chatroom-white-outer,.home-chatroom-text-ring,.home-chatroom-orbit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;}
 .home-chatroom-white-outer{z-index:2;}
-.home-chatroom-white-inner{z-index:4;}
 .home-chatroom-text-ring,.home-chatroom-orbit{transform-origin:center;}
 .home-chatroom-text-ring{z-index:3;animation:home-chatroom-text-spin 32s linear infinite;}
 .home-chatroom-orbit{z-index:2;animation:home-chatroom-orbit-spin 20s linear infinite;}
-.home-chatroom-label{position:absolute;z-index:5;left:50%;top:72%;width:36%;height:auto;transform:translate(-50%,-50%);mix-blend-mode:screen;pointer-events:none;}
 @keyframes home-chatroom-text-spin{to{transform:rotate(360deg);}}
 @keyframes home-chatroom-orbit-spin{to{transform:rotate(360deg);}}
 .home-welcome-line span{opacity:0;animation:home-title-letter .04s steps(1,end) forwards;}
@@ -732,22 +730,20 @@ input[type=range]:focus { outline: none; }
       <div class="story-row" id="storyRow" aria-label="Miembros de RFA"></div>
 
       <button class="home-orb home-orb-small home-call" type="button" aria-label="Llamadas" onclick="go('screen-calls')">
-        <img class="home-call-art" src="assets/home-call/call-button-base.png" alt="" aria-hidden="true">
-        <img class="home-call-orbit" src="assets/home-call/call-button-orbit.png" alt="" aria-hidden="true">
+        <img class="home-call-art" src="assets/home-call/call-button-base.svg" alt="" aria-hidden="true">
+        <img class="home-call-orbit" src="assets/home-call/call-button-orbit.svg" alt="" aria-hidden="true">
       </button>
 
       <button class="home-orb home-orb-small home-message" type="button" aria-label="Mensajes privados" onclick="go('screen-private')">
-        <img class="home-message-art" src="assets/home-message/message-button-base.png" alt="" aria-hidden="true">
-        <img class="home-message-orbit" src="assets/home-message/message-button-orbit.png" alt="" aria-hidden="true">
+        <img class="home-message-art" src="assets/home-message/message-button-base.svg" alt="" aria-hidden="true">
+        <img class="home-message-orbit" src="assets/home-message/message-button-orbit.svg" alt="" aria-hidden="true">
       </button>
 
       <button class="home-orb home-chatroom" type="button" aria-label="Chat grupal" onclick="openGroupChat()">
-        <img class="home-chatroom-art" src="assets/home-chatroom/chatroom-button-base.png" alt="" aria-hidden="true">
-        <img class="home-chatroom-white-outer" src="assets/home-chatroom/chatroom-white-outer.png" alt="" aria-hidden="true">
-        <img class="home-chatroom-text-ring" src="assets/home-chatroom/chatroom-text-ring.png" alt="" aria-hidden="true">
-        <img class="home-chatroom-white-inner" src="assets/home-chatroom/chatroom-white-inner.png" alt="" aria-hidden="true">
-        <img class="home-chatroom-orbit" src="assets/home-chatroom/chatroom-outer-ring.png" alt="" aria-hidden="true">
-        <img class="home-chatroom-label" src="assets/home-chatroom/chatroom-label.png" alt="" aria-hidden="true">
+        <img class="home-chatroom-art" src="assets/home-chatroom/chatroom-button-base.svg" alt="" aria-hidden="true">
+        <img class="home-chatroom-white-outer" src="assets/home-chatroom/chatroom-white-outer.svg" alt="" aria-hidden="true">
+        <img class="home-chatroom-text-ring" src="assets/home-chatroom/chatroom-text-ring.svg" alt="" aria-hidden="true">
+        <img class="home-chatroom-orbit" src="assets/home-chatroom/chatroom-outer-ring.svg" alt="" aria-hidden="true">
         <span class="badge" id="groupBadge" style="display:none">0</span>
       </button>
 
