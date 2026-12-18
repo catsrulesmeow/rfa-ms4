@@ -667,6 +667,7 @@ input[type=range]:focus { outline: none; }
   <!-- SPLASH -->
   <section id="splash" class="screen active">
     <img class="splash-image" src="assets/splash.png" srcset="assets/splash@3x.png 3x" alt="Cheritz — pantalla de inicio">
+    <audio id="splashAudio" preload="auto" hidden></audio>
   </section>
 
   <section id="bootBlack" class="screen" aria-hidden="true"></section>
@@ -1440,6 +1441,58 @@ function go(id){
   updateMusicForCurrentScreen();
 }
 
+function playRandomSplashAudio(onEnded){
+  const audio = $('splashAudio');
+  const splash = $('splash');
+  if(!audio || !splash){ setTimeout(() => onEnded?.(), 1800); return; }
+  const clips = [
+    'assets/splash-audio/ken_cheritz.mp3',
+    'assets/splash-audio/kopa_cheritz.mp3',
+    'assets/splash-audio/rika_cheritz.mp3',
+    'assets/splash-audio/cardia_cheritz.mp3'
+  ];
+  audio.src = clips[Math.floor(Math.random() * clips.length)];
+  audio.load();
+
+  let finished = false;
+  let fallbackTimer;
+  const scheduleFallback = delay => {
+    clearTimeout(fallbackTimer);
+    fallbackTimer = setTimeout(finish, delay);
+  };
+  function finish(){
+    if(finished) return;
+    finished = true;
+    clearTimeout(fallbackTimer);
+    splash.removeEventListener('pointerdown', startAudio);
+    audio.pause();
+    audio.removeEventListener('ended', finish);
+    onEnded?.();
+  }
+  function startAudio(){
+    if(finished || audio.dataset.splashPlaying === 'true' || audio.dataset.splashStarting === 'true') return;
+    audio.dataset.splashStarting = 'true';
+    scheduleFallback(5000);
+    let playback;
+    try { playback = audio.play(); }
+    catch(e){ delete audio.dataset.splashStarting; scheduleFallback(2500); return; }
+    Promise.resolve(playback).then(() => {
+      if(finished) return;
+      delete audio.dataset.splashStarting;
+      audio.dataset.splashPlaying = 'true';
+      scheduleFallback(Number.isFinite(audio.duration) ? audio.duration * 1000 + 1200 : 12000);
+    }).catch(() => {
+      delete audio.dataset.splashStarting;
+      if(!finished) scheduleFallback(2500);
+    });
+  }
+
+  audio.addEventListener('ended', finish, { once:true });
+  audio.addEventListener('error', () => { if(!finished) scheduleFallback(1800); }, { once:true });
+  splash.addEventListener('pointerdown', startAudio, { once:true });
+  startAudio();
+}
+
 function transitionSplashToLoading(onReady){
   const splash = $('splash');
   const loading = $('loading');
@@ -1465,32 +1518,11 @@ function transitionSplashToLoading(onReady){
 // ========= SPLASH + BOOT =========
 window.addEventListener('load', () => {
   applyLanguage(state.settings.language);
-
-  setTimeout(() => {
-    transitionSplashToLoading(() => {
-      let p = 0;
-      const iv = setInterval(() => {
-        p += 18;
-        if(p > 100) p = 100;
-        if($('progressFill')) $('progressFill').style.width = p + '%';
-        if($('loadingSub')) $('loadingSub').textContent = p + '%';
-        
-        if(p < 30) { if($('loadingText')) $('loadingText').textContent = TRANSLATIONS[state.settings.language]["load.connect"]; }
-        else if(p < 60) { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? 'Cargando tu perfil...' : 'Loading your profile...'; }
-        else if(p < 90) { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? 'Sincronizando mensajes...' : 'Syncing messages...'; }
-        else { if($('loadingText')) $('loadingText').textContent = state.settings.language === 'es' ? '¡Todo listo!' : 'All set!'; }
-
-        if(p >= 100){
-          clearInterval(iv);
-          setTimeout(() => {
-            booted = true;
-            if(bootTarget === 'main' && state.profile) startApp();
-            else go('auth');
-          }, 450);
-        }
-      }, 220);
-    });
-  }, 2100);
+  playRandomSplashAudio(() => transitionSplashToLoading(() => setTimeout(() => {
+    booted = true;
+    if(bootTarget === 'main' && state.profile) startApp();
+    else go('auth');
+  }, 850)));
 });
 
 onAuthStateChanged(auth, async (user) => {
