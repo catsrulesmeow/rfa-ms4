@@ -675,6 +675,7 @@ input[type=range]:focus { outline: none; }
   <!-- LOADING -->
   <section id="loading" class="screen">
     <img class="loading-envelope" src="assets/loading-envelope.gif" alt="" aria-hidden="true">
+    <audio id="loadingAudio" preload="auto" hidden></audio>
   </section>
 
   <!-- AUTH -->
@@ -1493,6 +1494,59 @@ function playRandomSplashAudio(onEnded){
   startAudio();
 }
 
+function playLoadingAudioForDuration(onEnded){
+  const audio = $('loadingAudio');
+  const loading = $('loading');
+  const playDuration = 6500;
+  const fadeDuration = 800;
+  if(!audio || !loading){ setTimeout(() => onEnded?.(), playDuration); return; }
+
+  const configuredVolume = Number(state.settings.musicVolume);
+  const baseVolume = state.settings.music && !state.settings.dnd && Number.isFinite(configuredVolume)
+    ? Math.max(0, Math.min(1, configuredVolume))
+    : 0;
+  audio.src = 'assets/loading-mysterious-messenger.mp3';
+  audio.volume = baseVolume;
+  audio.currentTime = 0;
+  audio.load();
+
+  let finished = false;
+  let startedAt = 0;
+  let fadeTimer;
+  let stopTimer;
+  const finish = () => {
+    if(finished) return;
+    finished = true;
+    clearInterval(fadeTimer);
+    clearTimeout(stopTimer);
+    loading.removeEventListener('pointerdown', startAudio);
+    audio.pause();
+    audio.currentTime = 0;
+    onEnded?.();
+  };
+  function startAudio(){
+    if(finished || audio.dataset.loadingStarted === 'true') return;
+    audio.dataset.loadingStarted = 'true';
+    let playback;
+    try { playback = audio.play(); }
+    catch(e){ delete audio.dataset.loadingStarted; return; }
+    if(playback && typeof playback.catch === 'function') playback.catch(() => { delete audio.dataset.loadingStarted; });
+  }
+
+  loading.addEventListener('pointerdown', startAudio);
+  startAudio();
+  startedAt = performance.now();
+  fadeTimer = setInterval(() => {
+    const elapsed = performance.now() - startedAt;
+    if(elapsed >= playDuration - fadeDuration){
+      const fadeProgress = Math.min(1, (elapsed - (playDuration - fadeDuration)) / fadeDuration);
+      audio.volume = baseVolume * (1 - fadeProgress);
+    }
+    if(elapsed >= playDuration) finish();
+  }, 40);
+  stopTimer = setTimeout(finish, playDuration + 100);
+}
+
 function transitionSplashToLoading(onReady){
   const splash = $('splash');
   const loading = $('loading');
@@ -1518,11 +1572,11 @@ function transitionSplashToLoading(onReady){
 // ========= SPLASH + BOOT =========
 window.addEventListener('load', () => {
   applyLanguage(state.settings.language);
-  playRandomSplashAudio(() => transitionSplashToLoading(() => setTimeout(() => {
+  playRandomSplashAudio(() => transitionSplashToLoading(() => playLoadingAudioForDuration(() => {
     booted = true;
     if(bootTarget === 'main' && state.profile) startApp();
     else go('auth');
-  }, 850)));
+  })));
 });
 
 onAuthStateChanged(auth, async (user) => {
