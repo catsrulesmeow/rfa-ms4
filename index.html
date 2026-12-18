@@ -73,7 +73,7 @@ body{
 #loading.active{z-index:1;}
 .splash-fading{opacity:0;transition:opacity .65s ease;pointer-events:none;}
 #bootBlack.active{z-index:3;background:#000;animation:black-screen-in .55s ease forwards;}
-#bootBlack.black-fading{animation:black-screen-out .35s ease forwards;}
+#bootBlack.black-fading{animation:black-screen-out .8s ease forwards;}
 @keyframes black-screen-in{from{opacity:0;}to{opacity:1;}}
 @keyframes black-screen-out{from{opacity:1;}to{opacity:0;}}
 .splash-image{display:block;width:100%;height:100%;object-fit:contain;}
@@ -1510,7 +1510,7 @@ function transitionSplashToLoading(onReady){
       setTimeout(() => {
         black.classList.remove('active','black-fading');
         onReady?.();
-      }, 350);
+      }, 800);
     }, 1000);
   }, 650);
 }
