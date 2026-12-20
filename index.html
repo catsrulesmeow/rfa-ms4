@@ -409,15 +409,16 @@ body{
 #screen-chat.private-mode .chat-input-bar::before,#screen-chat.private-mode .chat-input-bar::after{content:"";position:absolute;top:-14px;width:29px;height:29px;background-position:center;background-size:contain;background-repeat:no-repeat;pointer-events:none;}
 #screen-chat.private-mode .chat-input-bar::before{left:0;background-image:url('assets/private-chat-sparkle-left.png');}
 #screen-chat.private-mode .chat-input-bar::after{right:0;background-image:url('assets/private-chat-sparkle-right.png');}
-#screen-chat.private-mode .chat-compose-field{display:flex;align-items:center;flex:1;min-width:0;height:49px;padding:0 8px;border:4px double #777;background:#242424;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);}
-#screen-chat.private-mode .private-compose-toggle{display:grid;place-items:center;width:34px;height:36px;flex:0 0 34px;border:0;background:transparent;color:#aaa;cursor:pointer;}
+#screen-chat.private-mode .chat-compose-field{display:flex;align-items:center;flex:1;min-width:0;height:48px;padding:0 28px 0 0;border:0;background-image:url('assets/private-compose-left.png'),url('assets/private-compose-right.png'),url('assets/private-compose-middle.png');background-position:left center,right center,calc(50% + 16px) center;background-size:60px 48px,28px 48px,calc(100% - 88px) 48px;background-repeat:no-repeat;}
+#screen-chat.private-mode .private-compose-toggle{display:grid;place-items:center;width:60px;height:40px;flex:0 0 60px;border:0;background:transparent;cursor:pointer;}
+#screen-chat.private-mode .private-compose-toggle svg{display:none;}
 #screen-chat.private-mode .chat-input-bar input[type="text"]{height:36px;border:0;background:transparent;color:#eee;padding:4px 6px;font-family:'Nanum Gothic',sans-serif;}
 #screen-chat.private-mode .chat-input-bar input::placeholder{color:#999;}
 #screen-chat.private-mode .chat-input-bar > .kaomoji-compose-btn,#screen-chat.private-mode .chat-input-bar > .message-style-btn{display:none;}
 #screen-chat.private-mode.private-tools-open .chat-input-bar > .kaomoji-compose-btn,#screen-chat.private-mode.private-tools-open .chat-input-bar > .message-style-btn{display:grid;}
-#screen-chat.private-mode .send-btn{color:#777;flex-basis:42px;}
+#screen-chat.private-mode .send-btn{color:#777;flex:0 0 40px;width:40px;height:48px;padding:0;}
 #screen-chat.private-mode .send-label{display:none;}
-#screen-chat.private-mode .private-send-icon{display:block;width:39px;height:39px;fill:#777;}
+#screen-chat.private-mode .private-send-icon{display:block;width:40px;height:48px;object-fit:contain;}
 .send-btn .private-send-icon{display:none;}
 
 /* ========= PANEL DE STICKERS ========= */
@@ -928,7 +929,7 @@ input[type=range]:focus { outline: none; }
         <button class="private-compose-toggle" type="button" aria-label="Mostrar herramientas de mensaje" aria-expanded="false" onclick="togglePrivateTools(this)"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 2h21v14H4zM4 3l10.5 8L25 3M0 5h3M1 9h2M0 13h3"/></svg></button>
         <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500" data-i18n-placeholder="chat.input_ph">
       </div>
-      <button class="send-btn" aria-label="Enviar mensaje" onclick="sendMessage()"><span class="send-label">➤</span><svg class="private-send-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 3l35 17L3 37l6-14 18-3-18-3z"/></svg></button>
+      <button class="send-btn" aria-label="Enviar mensaje" onclick="sendMessage()"><span class="send-label">➤</span><img class="private-send-icon" src="assets/private-compose-send.png" alt=""></button>
     </div>
   </section>
 
