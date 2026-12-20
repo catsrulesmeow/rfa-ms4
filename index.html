@@ -378,6 +378,45 @@ body{
   display:grid;place-items:center;
 }
 .send-btn:active{transform:scale(.9);}
+.private-statusbar,.private-head-envelope,.private-compose-toggle,.private-send-icon{display:none;}
+#screen-chat.private-mode .private-statusbar{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;}
+.private-statusbar button{width:34px;height:38px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;}
+.private-statusbar img{width:25px;height:25px;object-fit:contain;}
+#screen-chat.private-mode .topbar{height:38px;min-height:38px;background:linear-gradient(#020303,#171d1c 45%,#030404);border-top:1px solid #75d9c9;border-bottom:1px solid #75d9c9;}
+#screen-chat.private-mode .topbar > button:first-child{height:36px;width:38px;}
+#screen-chat.private-mode .topbar > button:first-child img{width:30px;height:30px;}
+#screen-chat.private-mode .chat-head{gap:9px;}
+#screen-chat.private-mode .private-head-envelope{display:block;width:22px;height:16px;flex:0 0 auto;}
+.chat-compose-field{display:contents;}
+#screen-chat.private-mode #msgList{padding:36px 11px 8px;}
+#screen-chat.private-mode .msg-row{gap:25px;margin-bottom:4px;}
+#screen-chat.private-mode .msg-row.gap{margin-top:5px;}
+#screen-chat.private-mode .chat-message-avatar{position:relative;width:54px;height:54px;flex:0 0 54px;overflow:visible;}
+#screen-chat.private-mode .chat-message-avatar:not(.ghost)::after{content:"";position:absolute;left:calc(100% + 3px);top:0;width:18px;height:41px;background:#86efd9;clip-path:polygon(0 0,100% 0,100% 100%);}
+#screen-chat.private-mode .msg-row.mine .chat-message-avatar::after{left:auto;right:calc(100% + 3px);background:#fff;clip-path:polygon(0 0,100% 0,0 100%);}
+#screen-chat.private-mode .msg-col{position:relative;width:min(44vw,157px);max-width:calc(100% - 125px);padding:0;}
+#screen-chat.private-mode .msg-name{display:none;}
+#screen-chat.private-mode .bubble:not(.sticker-bubble){width:100%;min-height:41px;padding:9px 7px;background:#555!important;border:1px solid #86efd9!important;border-radius:0;color:#eee;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);}
+#screen-chat.private-mode .bubble.mine:not(.sticker-bubble){border-color:#fff!important;clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px);}
+#screen-chat.private-mode .bubble:not(.sticker-bubble)::before{display:none;}
+#screen-chat.private-mode .bubble:not(.sticker-bubble)::after{content:"";position:absolute;right:0;top:0;width:26px;height:13px;background:#86efd9;clip-path:polygon(0 0,65% 0,100% 55%,100% 100%,82% 100%,56% 48%,0 48%);}
+#screen-chat.private-mode .bubble.mine:not(.sticker-bubble)::after{left:0;right:auto;background:#fff;transform:scaleX(-1);}
+#screen-chat.private-mode .msg-time{display:block;position:absolute;top:27px;left:calc(100% + 6px);white-space:nowrap;margin:0;padding:0;color:#ddd;font:400 9px 'Nanum Gothic',sans-serif;}
+#screen-chat.private-mode .msg-row.mine .msg-time{left:auto;right:calc(100% + 6px);}
+#screen-chat.private-mode .chat-input-bar{gap:14px;padding:12px 20px calc(8px + env(safe-area-inset-bottom));background:rgba(0,0,0,.55);border:0;border-top:1px solid #b5d8d0;}
+#screen-chat.private-mode .chat-input-bar::before,#screen-chat.private-mode .chat-input-bar::after{content:"✦";position:absolute;top:-16px;color:#72f5d8;font-size:25px;line-height:25px;}
+#screen-chat.private-mode .chat-input-bar::before{left:1px;}
+#screen-chat.private-mode .chat-input-bar::after{right:1px;}
+#screen-chat.private-mode .chat-compose-field{display:flex;align-items:center;flex:1;min-width:0;height:49px;padding:0 8px;border:4px double #777;background:#242424;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);}
+#screen-chat.private-mode .private-compose-toggle{display:grid;place-items:center;width:34px;height:36px;flex:0 0 34px;border:0;background:transparent;color:#aaa;cursor:pointer;}
+#screen-chat.private-mode .chat-input-bar input[type="text"]{height:36px;border:0;background:transparent;color:#eee;padding:4px 6px;font-family:'Nanum Gothic',sans-serif;}
+#screen-chat.private-mode .chat-input-bar input::placeholder{color:#999;}
+#screen-chat.private-mode .chat-input-bar > .kaomoji-compose-btn,#screen-chat.private-mode .chat-input-bar > .message-style-btn{display:none;}
+#screen-chat.private-mode.private-tools-open .chat-input-bar > .kaomoji-compose-btn,#screen-chat.private-mode.private-tools-open .chat-input-bar > .message-style-btn{display:grid;}
+#screen-chat.private-mode .send-btn{color:#777;flex-basis:42px;}
+#screen-chat.private-mode .send-label{display:none;}
+#screen-chat.private-mode .private-send-icon{display:block;width:39px;height:39px;fill:#777;}
+.send-btn .private-send-icon{display:none;}
 
 /* ========= PANEL DE STICKERS ========= */
 .panel-content{
@@ -825,10 +864,15 @@ input[type=range]:focus { outline: none; }
 
   <!-- CHAT -->
   <section id="screen-chat" class="screen">
+    <header class="private-statusbar">
+      <span class="home-clock" id="privateChatTime"></span>
+      <button type="button" aria-label="Abrir ajustes" onclick="go('settings')"><img src="assets/home-settings.png" alt=""></button>
+    </header>
     <header class="topbar">
       <button class="icon-btn" type="button" aria-label="Regresar al chat" onclick="chatBack()"><img src="assets/Triangle.png" alt=""></button>
       
       <div class="chat-head" id="chatHead">
+        <svg class="private-head-envelope" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1h22v14H1zM1 2l11 8L23 2"/></svg>
         <div class="avatar sm" id="chatAvatar">👤</div>
         <div class="info">
           <div class="nm" id="chatName">Chat</div>
@@ -878,8 +922,11 @@ input[type=range]:focus { outline: none; }
       <button class="icon-btn sticker-compose-btn" id="btnSticker" type="button" aria-label="Abrir stickers" onclick="toggleStickerPanel()" style="display:none"><img class="chat-compose-icon" src="assets/sticker-icon.png" alt=""></button>
       <button class="icon-btn kaomoji-compose-btn" id="btnKaomoji" type="button" aria-label="Abrir kaomojis" data-i18n-aria-label="chat.kaomoji_title" aria-expanded="false" onclick="toggleKaomojiPanel()"><img class="chat-compose-icon" src="assets/kaomoji-icon.png" alt=""></button>
       <button class="icon-btn message-style-btn" id="messageStyleToggle" type="button" aria-label="Formato del mensaje" aria-expanded="false" onclick="toggleMessageStylePanel()">Aa</button>
-      <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500" data-i18n-placeholder="chat.input_ph">
-      <button class="send-btn" onclick="sendMessage()">➤</button>
+      <div class="chat-compose-field">
+        <button class="private-compose-toggle" type="button" aria-label="Mostrar herramientas de mensaje" aria-expanded="false" onclick="togglePrivateTools(this)"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 2h21v14H4zM4 3l10.5 8L25 3M0 5h3M1 9h2M0 13h3"/></svg></button>
+        <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="500" data-i18n-placeholder="chat.input_ph">
+      </div>
+      <button class="send-btn" aria-label="Enviar mensaje" onclick="sendMessage()"><span class="send-label">➤</span><svg class="private-send-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 3l35 17L3 37l6-14 18-3-18-3z"/></svg></button>
     </div>
   </section>
 
@@ -1388,6 +1435,7 @@ const state = {
 };
 let booted = false, bootTarget = null, registering = false, appStarted = false;
 let authLoading = null;
+let settingsReturnScreen = 'main';
 
 // ========= CONTROL DE AUDIO Y FONDOS =========
 function getTimeOfDayForMusic() {
@@ -1501,6 +1549,10 @@ function changeLanguage(lang) {
 
 // ========= NAVEGACIÓN =========
 function go(id){
+  if(id==='settings'){
+    const current = document.querySelector('.screen.active')?.id;
+    if(current && current !== 'settings') settingsReturnScreen = current;
+  }
   if(id==='auth' && authLoading) cancelAuthLoading();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const target = $(id);
@@ -1704,7 +1756,7 @@ async function authAction(mode){
   try { await doAuth(); } finally { $('tabRegister').disabled = false; }
 }
 
-function closeSettings(){ go(state.user ? 'main' : 'auth'); }
+function closeSettings(){ go(state.user ? settingsReturnScreen : 'auth'); }
 
 async function doAuth(){
   const mode = state.authMode;
@@ -1997,7 +2049,7 @@ function markProfileUpdateSeen(userId){
 
 function updateMainClock(){
   const time = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}).replace(/\s/g,'');
-  for(const id of ['mainTime','settingsTime']){
+  for(const id of ['mainTime','settingsTime','privateChatTime']){
     const clock = $(id);
     if(clock) clock.textContent = time;
   }
@@ -2066,6 +2118,11 @@ function openChat(chatId, name, emoji, color, subtitle){
   const isGroup = chatId === 'group';
   const chatHead = $('chatHead');
   const screenChat = $('screen-chat');
+  screenChat?.classList.toggle('private-mode', !isGroup);
+  screenChat?.classList.remove('private-tools-open');
+  screenChat?.querySelector('.private-compose-toggle')?.setAttribute('aria-expanded', 'false');
+  if($('chatInput')) $('chatInput').placeholder = isGroup ? TRANSLATIONS[state.settings.language]['chat.input_ph'] : 'Text';
+  updateMainClock();
 
   if($('btnSticker')) $('btnSticker').style.display = isGroup ? 'grid' : 'none';
   if($('btnPhoto')) $('btnPhoto').style.display = isGroup ? 'grid' : 'none';
@@ -2187,6 +2244,18 @@ function getMessageBubbleColor(panelColor) {
   return `#${pale.map(value => value.toString(16).padStart(2, '0')).join('')}`;
 }
 
+function togglePrivateTools(button){
+  const screen = $('screen-chat');
+  const open = screen?.classList.toggle('private-tools-open');
+  button?.setAttribute('aria-expanded', String(Boolean(open)));
+  if(!open) closeStickerPanel();
+}
+
+function fmtPrivateTime(ts){
+  if(!ts) return '';
+  return new Date(ts).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}).replace(/(\d+:\d+)\s*(AM|PM)/i,'$2 $1');
+}
+
 function renderMessages(msgs){
   const box = $('msgList'); if(!box) return;
   if(!Array.isArray(msgs)) msgs = [];
@@ -2206,6 +2275,7 @@ function renderMessages(msgs){
       prev = null; return;
     }
     const mine = m.senderId === myUid;
+    const messageTime = esGrupal ? fmtTime(m.createdAt) : fmtPrivateTime(m.createdAt);
     const showHead = !mine && prev !== m.senderId;
     const gap = prev !== null && prev !== m.senderId ? ' gap' : '';
     const senderPanelColor = getMessagePanelColor(m);
@@ -2225,14 +2295,14 @@ function renderMessages(msgs){
     }
     if(mine){
       const avatar = state.profile?.avatarUrl || DEFAULT_AVATAR;
-      html += `<div class="msg-row mine${gap}"><div class="msg-col"><div class="msg-name" style="color:${senderPanelColor}">${esc(senderName)}</div>${content}<div class="msg-time">${fmtTime(m.createdAt)}</div></div><div class="avatar chat-message-avatar"><img src="${avatar}" alt=""></div></div>`;
+      html += `<div class="msg-row mine${gap}"><div class="msg-col"><div class="msg-name" style="color:${senderPanelColor}">${esc(senderName)}</div>${content}<div class="msg-time">${messageTime}</div></div><div class="avatar chat-message-avatar"><img src="${avatar}" alt=""></div></div>`;
     } else {
       html += `<div class="msg-row${gap}">
         ${showHead ? `<div class="avatar chat-message-avatar"><img src="${m.senderAvatarUrl || DEFAULT_AVATAR}" alt=""></div>` : '<div class="avatar chat-message-avatar ghost"></div>'}
         <div class="msg-col">
           <div class="msg-name" style="color:${senderPanelColor}">${esc(senderName)}</div>
           ${content}
-          <div class="msg-time">${fmtTime(m.createdAt)}</div>
+          <div class="msg-time">${messageTime}</div>
         </div>
       </div>`;
     }
@@ -2931,6 +3001,7 @@ window.callFromChat = callFromChat;
 window.statusBack = statusBack;
 window.logout = logout; 
 window.toggleStickerPanel = toggleStickerPanel; 
+window.togglePrivateTools = togglePrivateTools;
 window.toggleMessageStylePanel = toggleMessageStylePanel;
 window.toggleKaomojiPanel = toggleKaomojiPanel;
 window.switchSettingsTab = switchSettingsTab;
