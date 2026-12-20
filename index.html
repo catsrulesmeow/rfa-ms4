@@ -182,10 +182,10 @@ body{
 .home-settings-btn img{display:block;width:25px;height:25px;object-fit:contain;}
 .home-dashboard{position:relative;flex:1;min-height:0;overflow:hidden;}
 .home-welcome-line{
-  position:absolute;top:30px;left:10px;right:10px;overflow:hidden;white-space:nowrap;
-  color:#f5f5f5;font-family:'Courier New',monospace;font-size:11px;font-weight:700;
-  letter-spacing:.1px;text-shadow:0 1px 3px #000;
+  position:absolute;top:14px;left:10px;right:10px;overflow:hidden;
 }
+.home-welcome-line img{display:block;width:100%;max-width:351px;height:auto;animation:home-welcome-reveal 2.64s steps(48,end) both;}
+@keyframes home-welcome-reveal{from{clip-path:inset(0 100% 0 0);}to{clip-path:inset(0 0 0 0);}}
 .story-row{
   position:absolute;top:73px;left:0;right:0;display:flex;justify-content:center;align-items:center;
   gap:10px;padding:0 10px;overflow-x:auto;scrollbar-width:none;
@@ -231,9 +231,7 @@ body{
 .home-chatroom-label{position:absolute;z-index:5;left:calc(50% + 7px);top:calc(65.5% + 7px);width:36%;height:auto;transform:translate(-50%,-50%);mix-blend-mode:screen;pointer-events:none;}
 @keyframes home-chatroom-text-spin{to{transform:rotate(360deg);}}
 @keyframes home-chatroom-orbit-spin{to{transform:rotate(360deg);}}
-.home-welcome-line span{opacity:0;animation:home-title-letter .04s steps(1,end) forwards;}
-@keyframes home-title-letter{to{opacity:1;}}
-@media(prefers-reduced-motion:reduce){.home-welcome-line span{opacity:1;animation:none;}}
+@media(prefers-reduced-motion:reduce){.home-welcome-line img{animation:none;clip-path:none;}}
 .home-chatroom .badge{position:absolute;top:15px;right:21px;z-index:6;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fa526e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;}
 .home-greeting{
   position:absolute;left:12px;right:12px;bottom:26px;height:64px;display:flex;align-items:center;gap:5px;
@@ -728,7 +726,7 @@ input[type=range]:focus { outline: none; }
       <button class="home-settings-btn" aria-label="Abrir ajustes" onclick="go('settings')"><img src="assets/home-settings.png" alt="" aria-hidden="true"></button>
     </header>
     <div class="home-dashboard">
-      <div class="home-welcome-line" id="homeWelcomeLine" aria-label="&gt;&gt;&gt;&gt;&gt;&gt;Welcome to Rika's Fundraising Association"></div>
+      <div class="home-welcome-line" id="homeWelcomeLine"><img src="assets/home-welcome.png" alt="Welcome to Rika's Fundraising Association"></div>
       <div class="story-row" id="storyRow" aria-label="Miembros de RFA"></div>
 
       <button class="home-orb home-orb-small home-call" type="button" aria-label="Llamadas" onclick="go('screen-calls')">
@@ -1829,14 +1827,10 @@ function playHomeGreetingAudio(){
 function animateHomeWelcomeLine(){
   const line = $('homeWelcomeLine');
   if(!line) return;
-  line.replaceChildren();
-  Array.from(">>>>>>Welcome to Rika's Fundraising Association").forEach((character,index) => {
-    const letter = document.createElement('span');
-    letter.setAttribute('aria-hidden','true');
-    letter.textContent = character === ' ' ? '\u00a0' : character;
-    letter.style.animationDelay = `${index * 0.055}s`;
-    line.appendChild(letter);
-  });
+  const image = document.createElement('img');
+  image.src = 'assets/home-welcome.png';
+  image.alt = "Welcome to Rika's Fundraising Association";
+  line.replaceChildren(image);
 }
 
 function getHomeMemberIcon(user, index) {
