@@ -606,9 +606,9 @@ body{
 .settings-statusbar button,.settings-nav button{border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;}
 .settings-statusbar button{width:34px;height:38px;}
 .settings-statusbar img{width:25px;height:25px;object-fit:contain;}
-.settings-nav{position:relative;height:38px;flex:0 0 38px;display:grid;place-items:center;color:#fff;background:linear-gradient(#020303,#161c1b 45%,#030404);border-top:1px solid #75d9c9;border-bottom:1px solid #75d9c9;font:400 16px 'Nanum Gothic',sans-serif;}
-.settings-nav button{position:absolute;left:3px;width:30px;height:32px;}
-.settings-nav img{width:27px;height:27px;object-fit:contain;mix-blend-mode:screen;}
+.settings-nav{position:relative;height:39px;flex:0 0 39px;}
+.settings-nav-art{display:block;width:100%;height:100%;pointer-events:none;}
+.settings-nav button{position:absolute;left:0;top:0;width:44px;height:100%;}
 #settings .settings-tabs{display:flex;gap:20px;padding:21px 6% 10px;flex:0 0 auto;}
 #settings .settings-tab{flex:1;min-width:0;height:34px;border:0;padding:0;background:transparent url('assets/settings/tab-unselected.png') center/100% 100% no-repeat;color:#eee;font:400 16px 'Nanum Gothic',sans-serif;cursor:pointer;}
 #settings .settings-tab.active{background-image:url('assets/settings/tab-selected.png');}
@@ -956,8 +956,8 @@ input[type=range]:focus { outline: none; }
       <button type="button" aria-label="Cerrar ajustes" onclick="closeSettings()"><img src="assets/home-settings.png" alt=""></button>
     </header>
     <header class="settings-nav">
-      <button type="button" aria-label="Regresar" onclick="closeSettings()"><img src="assets/Triangle.png" alt=""></button>
-      <span>Setting</span>
+      <img class="settings-nav-art" src="assets/settings/navigation.png" alt="Setting">
+      <button type="button" aria-label="Regresar" onclick="closeSettings()"></button>
     </header>
     <div class="settings-tabs" role="tablist" aria-label="Ajustes">
       <button class="settings-tab active" id="tabSetAudio" role="tab" aria-selected="true" onclick="switchSettingsTab('audio')" data-i18n="settings.tab_audio">Sonido</button>
