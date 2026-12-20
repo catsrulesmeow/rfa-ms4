@@ -600,6 +600,22 @@ body{
 }
 
 /* ========= SETTINGS ========= */
+#settings{background:transparent;color:#eee;}
+.settings-statusbar{height:72px;flex:0 0 72px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;}
+.settings-statusbar button,.settings-nav button{border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;}
+.settings-statusbar button{width:34px;height:38px;}
+.settings-statusbar img{width:25px;height:25px;object-fit:contain;}
+.settings-nav{position:relative;height:38px;flex:0 0 38px;display:grid;place-items:center;color:#fff;background:linear-gradient(#020303,#161c1b 45%,#030404);border-top:1px solid #75d9c9;border-bottom:1px solid #75d9c9;font:400 16px 'Nanum Gothic',sans-serif;}
+.settings-nav button{position:absolute;left:3px;width:30px;height:32px;}
+.settings-nav img{width:27px;height:27px;object-fit:contain;mix-blend-mode:screen;}
+#settings .settings-tabs{display:flex;gap:20px;padding:21px 6% 10px;flex:0 0 auto;}
+#settings .settings-tab{flex:1;min-width:0;height:34px;border:0;padding:0;background:transparent url('assets/settings/tab-unselected.png') center/100% 100% no-repeat;color:#eee;font:400 16px 'Nanum Gothic',sans-serif;cursor:pointer;}
+#settings .settings-tab.active{background-image:url('assets/settings/tab-selected.png');}
+#settings #settingsScroll{display:none;}
+#settings.settings-content-open #settingsScroll{display:block;}
+#settings .settings-group{background:rgba(35,39,39,.92);border:1px solid #626b69;border-radius:8px;box-shadow:none;}
+#settings .set-row{border-color:#565d5b;color:#eee;}
+#settings .set-row small,#settings .section-label,#settings .version{color:#b9c6c3;}
 .settings-group{
   margin:16px 18px;border-radius:16px;overflow:hidden;
   background:var(--card);border:1.5px solid var(--border);
@@ -923,15 +939,17 @@ input[type=range]:focus { outline: none; }
 
   <!-- SETTINGS -->
   <section id="settings" class="screen">
-    <header class="topbar">
-      <button class="icon-btn" aria-label="Regresar" onclick="closeSettings()">←</button>
-      <div class="title" data-i18n="settings.title">Configuración</div>
-      <div class="spacer"></div>
+    <header class="settings-statusbar">
+      <span class="home-clock" id="settingsTime"></span>
+      <button type="button" aria-label="Cerrar ajustes" onclick="closeSettings()"><img src="assets/home-settings.png" alt=""></button>
     </header>
-    
-    <div class="tabs" style="margin-bottom: 0;">
-      <button class="tab active" id="tabSetGeneral" onclick="switchSettingsTab('general')" data-i18n="settings.tab_general">General</button>
-      <button class="tab" id="tabSetAudio" onclick="switchSettingsTab('audio')" data-i18n="settings.tab_audio">Audio</button>
+    <header class="settings-nav">
+      <button type="button" aria-label="Regresar" onclick="closeSettings()"><img src="assets/Triangle.png" alt=""></button>
+      <span>Setting</span>
+    </header>
+    <div class="settings-tabs" role="tablist" aria-label="Ajustes">
+      <button class="settings-tab active" id="tabSetAudio" role="tab" aria-selected="true" onclick="switchSettingsTab('audio')" data-i18n="settings.tab_audio">Sonido</button>
+      <button class="settings-tab" id="tabSetGeneral" role="tab" aria-selected="false" onclick="switchSettingsTab('general')" data-i18n="settings.tab_general">Otros</button>
     </div>
 
     <div class="scroll" id="settingsScroll">
@@ -1131,8 +1149,8 @@ const TRANSLATIONS = {
     "status.title": "Perfil",
     "status.edit_title": "Editar Perfil",
     "settings.title": "Configuración",
-    "settings.tab_general": "General",
-    "settings.tab_audio": "Audio",
+    "settings.tab_general": "Otros",
+    "settings.tab_audio": "Sonido",
     "settings.prefs": "Preferencias",
     "settings.lang": "Idioma de la app",
     "settings.notif_group": "Notis Chat Grupal",
@@ -1193,8 +1211,8 @@ const TRANSLATIONS = {
     "status.title": "Profile",
     "status.edit_title": "Edit Profile",
     "settings.title": "Settings",
-    "settings.tab_general": "General",
-    "settings.tab_audio": "Audio",
+    "settings.tab_general": "Other",
+    "settings.tab_audio": "Sound",
     "settings.prefs": "Preferences",
     "settings.lang": "App language",
     "settings.notif_group": "Group Chat Notifications",
@@ -1478,7 +1496,11 @@ function go(id){
   }
   if(id==='screen-private') renderPrivateList();
   if(id==='screen-calls'){ renderCalls(); loadCalls(); }
-  if(id==='settings') renderSettings();
+  if(id==='settings'){
+    updateMainClock();
+    switchSettingsTab('audio', false);
+    renderSettings();
+  }
   if(id!=='screen-chat') closeStickerPanel();
   
   updateMusicForCurrentScreen();
@@ -1955,8 +1977,11 @@ function markProfileUpdateSeen(userId){
 }
 
 function updateMainClock(){
-  const clock = $('mainTime');
-  if(clock) clock.textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}).replace(/\s/g,'');
+  const time = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}).replace(/\s/g,'');
+  for(const id of ['mainTime','settingsTime']){
+    const clock = $(id);
+    if(clock) clock.textContent = time;
+  }
 }
 setInterval(updateMainClock, 60000);
 
@@ -2599,11 +2624,15 @@ function callFromChat(){
 }
 
 // ========= SETTINGS =========
-function switchSettingsTab(tab) {
+function switchSettingsTab(tab, reveal = true) {
   if($('tabSetGeneral')) $('tabSetGeneral').classList.toggle('active', tab === 'general');
   if($('tabSetAudio')) $('tabSetAudio').classList.toggle('active', tab === 'audio');
+  if($('tabSetGeneral')) $('tabSetGeneral').setAttribute('aria-selected', String(tab === 'general'));
+  if($('tabSetAudio')) $('tabSetAudio').setAttribute('aria-selected', String(tab === 'audio'));
   if($('set-general')) $('set-general').style.display = tab === 'general' ? 'block' : 'none';
   if($('set-audio')) $('set-audio').style.display = tab === 'audio' ? 'block' : 'none';
+  $('settings')?.classList.toggle('settings-content-open', reveal);
+  if($('settingsScroll')) $('settingsScroll').scrollTop = 0;
 }
 
 function renderSettings(){
