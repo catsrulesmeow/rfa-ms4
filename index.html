@@ -109,7 +109,30 @@ body{
 .loading-sub{font-size:12px;color:var(--muted);margin:12px 0 0;font-weight:700;}
 
 /* ========= AUTH ========= */
-#auth{overflow-y:auto;padding:30px 24px;align-items:center;justify-content:center; background:radial-gradient(circle at 50% 20%,#FFF4DC 0%,#FFFBF5 60%);}
+#auth{overflow-y:auto;align-items:stretch;justify-content:flex-start;background:transparent;color:#eee;}
+.auth-header{position:relative;flex:0 0 70px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:7px;}
+.auth-header h1{margin:0;font:400 16px 'Nanum Gothic',sans-serif;color:#eee;z-index:1;}
+.auth-header-line{position:absolute;bottom:0;left:0;width:100%;height:20px;pointer-events:none;}
+.auth-settings{position:absolute;right:14px;top:17px;width:34px;height:38px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;}
+.auth-settings img{width:25px;height:25px;object-fit:contain;}
+.auth-content{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;padding:24px 0 28px;}
+.auth-welcome{display:block;width:min(321px,calc(100% - 14px));height:auto;align-self:flex-start;margin-left:7px;}
+.auth-emblem{display:block;width:min(215px,65%);height:auto;margin:65px auto 47px;}
+.auth-form{width:min(75.5%,273px);}
+.auth-form .auth-field{margin:0 0 27px;}
+.auth-field label{display:block;color:#ddd;font:400 12px/13px Georgia,serif;letter-spacing:.25px;margin-left:8px;}
+.auth-frame{height:51px;position:relative;background:url('assets/login/field-frame.png') center/100% 100% no-repeat;}
+.auth-frame input{position:absolute;left:7px;top:8px;width:calc(100% - 14px);height:calc(100% - 16px);min-width:0;border:0;border-radius:3px;outline:none;background:#f8f8f8;color:#333;padding:0 7px;font:400 14px 'Nanum Gothic',sans-serif;}
+.auth-frame input::placeholder{color:#bbb;opacity:1;}
+.auth-frame input:focus{box-shadow:inset 0 0 0 2px #67dbc8;}
+.auth-actions{display:flex;justify-content:space-between;gap:12px;margin-top:47px;}
+.auth-action{width:98px;height:39px;max-width:45%;padding:0;border:0;background-position:center;background-size:100% 100%;background-repeat:no-repeat;cursor:pointer;}
+.auth-action:active{transform:scale(.96);}
+.auth-action:disabled{opacity:.6;cursor:wait;}
+.auth-join{background-image:url('assets/login/join.png');}
+.auth-login{background-image:url('assets/login/login.png');}
+#auth .auth-error{color:#ff9d9d;}
+@media(max-height:650px){.auth-emblem{margin:32px auto 22px;}.auth-actions{margin-top:25px;}}
 .auth-card{
   width:100%;max-width:340px;background:var(--card);
   border:1.5px solid var(--border-strong);border-radius:24px;
@@ -688,34 +711,35 @@ input[type=range]:focus { outline: none; }
 
   <!-- AUTH -->
   <section id="auth" class="screen">
-    <div class="auth-card">
-      <h1 id="authTitle" data-i18n="auth.welcome">Bienvenido</h1>
-      <p class="sub" id="authSub" data-i18n="auth.subtitle">Inicia sesión en Aurora</p>
-
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLogin" onclick="switchAuth('login')" data-i18n="auth.login">Entrar</button>
-        <button class="auth-tab" id="tabRegister" onclick="switchAuth('register')" data-i18n="auth.register">Registro</button>
-      </div>
-
-      <div id="registerFields" style="display:none">
-        <div class="field">
-          <label data-i18n="auth.name_label">Tu nombre</label>
-          <input id="regName" type="text" placeholder="Cómo te llamas" maxlength="20" data-i18n-placeholder="auth.name_ph">
+    <header class="auth-header">
+      <button class="auth-settings" type="button" aria-label="Abrir ajustes" onclick="go('settings')"><img src="assets/home-settings.png" alt=""></button>
+      <h1 id="authTitle">Member Login</h1>
+      <svg class="auth-header-line" viewBox="0 0 360 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4H103L123 19H249L269 4H360" fill="none" stroke="#65e8d1" stroke-width="1.7"/></svg>
+    </header>
+    <div class="auth-content">
+      <img class="auth-welcome" src="assets/login/welcome.png" alt="Please login to the RFA messenger...">
+      <img class="auth-emblem" src="assets/login/emblem.png" alt="Rika's Fundraising Association">
+      <div class="auth-form">
+        <div id="registerFields" style="display:none">
+          <div class="auth-field">
+            <label for="regName">NAME:</label>
+            <div class="auth-frame"><input id="regName" type="text" placeholder="Text" maxlength="20" autocomplete="name"></div>
+          </div>
         </div>
-        <p style="font-size:12px;color:var(--muted);margin:0 0 15px 4px;" data-i18n="auth.name_sub">Podrás poner una foto de perfil al entrar.</p>
+        <div class="auth-field">
+          <label for="authEmail">E-MAIL:</label>
+          <div class="auth-frame"><input id="authEmail" type="email" placeholder="Text" autocomplete="email"></div>
+        </div>
+        <div class="auth-field">
+          <label for="authPass">PASSWORD :</label>
+          <div class="auth-frame"><input id="authPass" type="password" placeholder="Text" autocomplete="off"></div>
+        </div>
+        <div class="auth-actions">
+          <button class="auth-action auth-join" type="button" id="tabRegister" aria-label="Join" onclick="authAction('register')"></button>
+          <button class="auth-action auth-login" type="button" id="authBtn" aria-label="Login" onclick="authAction('login')"></button>
+        </div>
+        <p class="auth-error" id="authError"></p>
       </div>
-
-      <div class="field">
-        <label data-i18n="auth.email_label">Correo electrónico</label>
-        <input id="authEmail" type="email" placeholder="tu@correo.com" autocomplete="email" data-i18n-placeholder="auth.email_ph">
-      </div>
-      <div class="field">
-        <label data-i18n="auth.pass_label">Contraseña</label>
-        <input id="authPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="off" data-i18n-placeholder="auth.pass_ph">
-      </div>
-
-      <button class="btn-primary" id="authBtn" onclick="doAuth()" data-i18n="auth.btn_login">Entrar</button>
-      <p class="auth-error" id="authError"></p>
     </div>
   </section>
 
@@ -896,7 +920,7 @@ input[type=range]:focus { outline: none; }
   <!-- SETTINGS -->
   <section id="settings" class="screen">
     <header class="topbar">
-      <button class="icon-btn" onclick="go('main')">←</button>
+      <button class="icon-btn" aria-label="Regresar" onclick="closeSettings()">←</button>
       <div class="title" data-i18n="settings.title">Configuración</div>
       <div class="spacer"></div>
     </header>
@@ -1602,14 +1626,18 @@ onAuthStateChanged(auth, async (user) => {
 
 function switchAuth(mode){
   state.authMode = mode;
-  $('tabLogin').classList.toggle('active', mode === 'login');
-  $('tabRegister').classList.toggle('active', mode === 'register');
   $('registerFields').style.display = mode === 'register' ? 'block' : 'none';
-  $('authBtn').textContent = mode === 'register' ? TRANSLATIONS[state.settings.language]["auth.btn_register"] : TRANSLATIONS[state.settings.language]["auth.btn_login"];
-  $('authTitle').textContent = mode === 'register' ? (state.settings.language === 'es' ? 'Crear cuenta' : 'Create account') : TRANSLATIONS[state.settings.language]["auth.welcome"];
-  $('authSub').textContent = mode === 'register' ? (state.settings.language === 'es' ? 'Únete a Aurora ✨' : 'Join Aurora ✨') : TRANSLATIONS[state.settings.language]["auth.subtitle"];
+  $('authTitle').textContent = mode === 'register' ? 'Member Join' : 'Member Login';
   $('authError').style.display = 'none';
 }
+
+async function authAction(mode){
+  if(state.authMode !== mode){ switchAuth(mode); return; }
+  $('tabRegister').disabled = true;
+  try { await doAuth(); } finally { $('tabRegister').disabled = false; }
+}
+
+function closeSettings(){ go(state.user ? 'main' : 'auth'); }
 
 async function doAuth(){
   const mode = state.authMode;
@@ -2784,6 +2812,8 @@ if ('serviceWorker' in navigator) {
 // Exponer al HTML
 window.go = go; 
 window.switchAuth = switchAuth; 
+window.authAction = authAction;
+window.closeSettings = closeSettings;
 window.doAuth = doAuth; 
 window.openGroupChat = openGroupChat;
 window.openPrivateChat = openPrivateChat; 
