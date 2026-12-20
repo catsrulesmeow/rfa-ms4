@@ -382,11 +382,13 @@ body{
 #screen-chat.private-mode .private-statusbar{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;}
 .private-statusbar button{width:34px;height:38px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;}
 .private-statusbar img{width:25px;height:25px;object-fit:contain;}
-#screen-chat.private-mode .topbar{height:38px;min-height:38px;background:linear-gradient(#020303,#171d1c 45%,#030404);border-top:1px solid #75d9c9;border-bottom:1px solid #75d9c9;}
+#screen-chat.private-mode .topbar{height:38px;min-height:38px;background:#050807 url('assets/private-chat-bar.png') center / 100% 100% no-repeat;border:0;}
 #screen-chat.private-mode .topbar > button:first-child{height:36px;width:38px;}
-#screen-chat.private-mode .topbar > button:first-child img{width:30px;height:30px;}
+#screen-chat .topbar > button:first-child .private-back-icon{display:none;}
+#screen-chat.private-mode .topbar > button:first-child .default-chat-back-icon{display:none;}
+#screen-chat.private-mode .topbar > button:first-child .private-back-icon{display:block;width:36px;height:33px;}
 #screen-chat.private-mode .chat-head{gap:9px;}
-#screen-chat.private-mode .private-head-envelope{display:block;width:22px;height:16px;flex:0 0 auto;}
+#screen-chat.private-mode .private-head-envelope{display:block;position:absolute;right:calc(100% + 7px);top:50%;transform:translateY(-50%);width:24px;height:18px;}
 .chat-compose-field{display:contents;}
 #screen-chat.private-mode #msgList{padding:36px 11px 8px;}
 #screen-chat.private-mode .msg-row{gap:25px;margin-bottom:4px;}
@@ -869,10 +871,10 @@ input[type=range]:focus { outline: none; }
       <button type="button" aria-label="Abrir ajustes" onclick="go('settings')"><img src="assets/home-settings.png" alt=""></button>
     </header>
     <header class="topbar">
-      <button class="icon-btn" type="button" aria-label="Regresar al chat" onclick="chatBack()"><img src="assets/Triangle.png" alt=""></button>
+      <button class="icon-btn" type="button" aria-label="Regresar al chat" onclick="chatBack()"><img class="default-chat-back-icon" src="assets/Triangle.png" alt=""><img class="private-back-icon" src="assets/private-chat-back.png" alt=""></button>
       
       <div class="chat-head" id="chatHead">
-        <svg class="private-head-envelope" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1h22v14H1zM1 2l11 8L23 2"/></svg>
+        <img class="private-head-envelope" src="assets/private-chat-envelope.png" alt="">
         <div class="avatar sm" id="chatAvatar">👤</div>
         <div class="info">
           <div class="nm" id="chatName">Chat</div>
