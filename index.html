@@ -1350,6 +1350,7 @@ const state = {
   authMode:'login', stickersOpen:false
 };
 let booted = false, bootTarget = null, registering = false, appStarted = false;
+let authLoading = null;
 
 // ========= CONTROL DE AUDIO Y FONDOS =========
 function getTimeOfDayForMusic() {
@@ -1463,6 +1464,7 @@ function changeLanguage(lang) {
 
 // ========= NAVEGACIÓN =========
 function go(id){
+  if(id==='auth' && authLoading) cancelAuthLoading();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const target = $(id);
   if (target) target.classList.add('active');
@@ -1534,11 +1536,13 @@ function playRandomSplashAudio(onEnded){
   startAudio();
 }
 
-function playLoadingAudioForDuration(onEnded){
+function playLoadingAudioForDuration(onEnded, playDuration = 6500){
   const audio = $('loadingAudio');
   const loading = $('loading');
-  const playDuration = 6500;
-  if(!audio || !loading){ setTimeout(() => onEnded?.(), playDuration); return; }
+  if(!audio || !loading){
+    const timer = setTimeout(() => onEnded?.(), playDuration);
+    return () => clearTimeout(timer);
+  }
 
   const configuredVolume = Number(state.settings.musicVolume);
   const baseVolume = state.settings.music && !state.settings.dnd && Number.isFinite(configuredVolume)
@@ -1556,6 +1560,7 @@ function playLoadingAudioForDuration(onEnded){
     loading.removeEventListener('pointerdown', startAudio);
     audio.pause();
     audio.currentTime = 0;
+    delete audio.dataset.loadingStarted;
     onEnded?.();
   };
   function startAudio(){
@@ -1570,6 +1575,22 @@ function playLoadingAudioForDuration(onEnded){
   loading.addEventListener('pointerdown', startAudio);
   startAudio();
   stopTimer = setTimeout(finish, playDuration);
+  return finish;
+}
+
+function beginAuthLoading(){
+  if(authLoading) return;
+  authLoading = { until: performance.now() + 3000, stopAudio: null, timer: null };
+  go('loading');
+  authLoading.stopAudio = playLoadingAudioForDuration(null, 3000);
+}
+
+function cancelAuthLoading(){
+  const loading = authLoading;
+  if(!loading) return;
+  authLoading = null;
+  clearTimeout(loading.timer);
+  loading.stopAudio?.();
 }
 
 function transitionSplashToLoading(onReady){
@@ -1652,11 +1673,12 @@ async function doAuth(){
   err.style.display = 'none';
   if(!email || !pass){ showErr(state.settings.language === 'es' ? 'Rellena correo y contraseña' : 'Fill in email and password'); return; }
   if(pass.length < 6){ showErr(state.settings.language === 'es' ? 'La contraseña debe tener al menos 6 caracteres' : 'Password must be at least 6 characters'); return; }
+  if(mode === 'register' && !$('regName').value.trim()){ showErr(state.settings.language === 'es' ? 'Escribe tu nombre' : 'Enter your name'); return; }
   const btn = $('authBtn'); btn.disabled = true;
+  beginAuthLoading();
   try {
     if(mode === 'register'){
       const name = $('regName').value.trim();
-      if(!name){ showErr(state.settings.language === 'es' ? 'Escribe tu nombre' : 'Enter your name'); btn.disabled = false; return; }
       registering = true;
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       
@@ -1676,6 +1698,7 @@ async function doAuth(){
     }
   } catch(e){
     registering = false;
+    if(authLoading) go('auth');
     let msg = 'Error.';
     if(e.code === 'auth/email-already-in-use') msg = state.settings.language === 'es' ? 'Ese correo ya está registrado.' : 'Email already registered.';
     if(e.code === 'auth/invalid-email') msg = state.settings.language === 'es' ? 'Correo no válido.' : 'Invalid email.';
@@ -1688,6 +1711,17 @@ function showErr(msg){ $('authError').textContent = msg; $('authError').style.di
 
 function startApp(){
   if(appStarted) return;
+  if(authLoading){
+    if(authLoading.timer !== null) return;
+    const loading = authLoading;
+    const remaining = Math.max(0, loading.until - performance.now());
+    loading.timer = setTimeout(() => {
+      if(authLoading !== loading) return;
+      cancelAuthLoading();
+      startApp();
+    }, remaining);
+    return;
+  }
   appStarted = true;
   go('main');
   subscribeUsers();
