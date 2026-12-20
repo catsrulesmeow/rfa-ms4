@@ -613,9 +613,20 @@ body{
 #settings .settings-tab.active{background-image:url('assets/settings/tab-selected.png');}
 #settings #settingsScroll{display:none;}
 #settings.settings-content-open #settingsScroll{display:block;}
-#settings .settings-group{background:rgba(35,39,39,.92);border:1px solid #626b69;border-radius:8px;box-shadow:none;}
-#settings .set-row{border-color:#565d5b;color:#eee;}
-#settings .set-row small,#settings .section-label,#settings .version{color:#b9c6c3;}
+#settings .settings-panel{position:relative;margin:12px 18px 18px;border:1px solid #71817d;border-radius:4px 10px 4px 10px;background:linear-gradient(150deg,rgba(47,53,52,.96),rgba(15,19,19,.95));box-shadow:inset 0 0 0 1px rgba(214,235,229,.12);overflow:hidden;}
+#settings .settings-panel::before,#settings .settings-panel::after{content:"";position:absolute;width:22px;height:2px;background:#8cddcc;pointer-events:none;}
+#settings .settings-panel::before{top:0;left:0;}
+#settings .settings-panel::after{bottom:0;right:0;}
+#settings .settings-panel .section-label{padding:10px 14px 9px;color:#e5f5f0;background:linear-gradient(#323b39,#202725);border-bottom:1px solid #52796e;font:400 15px 'Nanum Gothic',sans-serif;letter-spacing:.2px;text-transform:none;text-shadow:none;}
+#settings .settings-panel .settings-group{margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;}
+#settings .set-row{border-color:#47534f;color:#eee;}
+#settings .set-row small,#settings #pushSetupHint{color:#b9c6c3!important;}
+#settings .settings-intensity{font:700 12px 'Nanum Gothic',sans-serif;color:#c7d7d1;margin-bottom:6px;}
+#settings select.edit{background:#252d2a;color:#eee;border-color:#61736c;}
+#settings .switch .slider{background:#53615c;}
+#settings .switch input:checked + .slider{background:#369c86;}
+#settings input[type=range]::-webkit-slider-thumb{background:#a7e5d5;border-color:#4b9d87;}
+#settings .danger-btn{background:rgba(92,45,45,.25);border-color:#98645e;color:#ffd0c8;}
 .settings-group{
   margin:16px 18px;border-radius:16px;overflow:hidden;
   background:var(--card);border:1.5px solid var(--border);
@@ -955,6 +966,7 @@ input[type=range]:focus { outline: none; }
     <div class="scroll" id="settingsScroll">
       <!-- PESTAÑA: GENERAL -->
       <div id="set-general">
+        <div class="settings-panel">
         <div class="section-label" data-i18n="settings.prefs">Preferencias</div>
         <div class="settings-group">
           <div class="set-row">
@@ -983,15 +995,19 @@ input[type=range]:focus { outline: none; }
           </div>
           <p id="pushSetupHint" style="margin:0;padding:0 16px 14px;color:var(--muted);font-size:12px;line-height:1.45"></p>
         </div>
+        </div>
 
+        <div class="settings-panel">
         <div class="section-label" data-i18n="settings.account">Cuenta</div>
         <div class="settings-group" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
           <button class="danger-btn" onclick="logout()" data-i18n="settings.logout">🚪 Cerrar sesión</button>
+        </div>
         </div>
       </div>
 
       <!-- PESTAÑA: AUDIO -->
       <div id="set-audio" style="display:none;">
+        <div class="settings-panel">
         <div class="section-label" data-i18n="settings.music">Música de Fondo</div>
         <div class="settings-group" style="padding:15px 16px;">
           <div class="set-row" style="padding:0 0 10px 0; border:none;">
@@ -1002,10 +1018,12 @@ input[type=range]:focus { outline: none; }
               <span class="slider"></span>
             </label>
           </div>
-          <div style="font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:700;" data-i18n="settings.intensity">Intensidad</div>
+          <div class="settings-intensity" data-i18n="settings.intensity">Intensidad</div>
           <input type="range" id="rangeMusic" min="0" max="1" step="0.05" value="0.35" oninput="changeMusicVolume(this.value)">
         </div>
+        </div>
 
+        <div class="settings-panel">
         <div class="section-label" data-i18n="settings.sfx">Efectos de Sonido</div>
         <div class="settings-group" style="padding:15px 16px;">
           <div class="set-row" style="padding:0 0 10px 0; border:none;">
@@ -1016,12 +1034,12 @@ input[type=range]:focus { outline: none; }
               <span class="slider"></span>
             </label>
           </div>
-          <div style="font-size:12px; color:var(--text2); margin-bottom:6px; font-weight:700;" data-i18n="settings.intensity">Intensidad</div>
+          <div class="settings-intensity" data-i18n="settings.intensity">Intensidad</div>
           <input type="range" id="rangeSfx" min="0" max="1" step="0.05" value="0.5" oninput="changeSfxVolume(this.value)">
+        </div>
         </div>
       </div>
       
-      <div class="version" data-i18n="settings.version">Aurora Messenger · v1.5 · hecho con cariño ✨</div>
     </div>
   </section>
 
