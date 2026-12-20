@@ -403,6 +403,10 @@ body{
 #screen-chat.private-mode .bubble:not(.sticker-bubble)::before{display:none;}
 #screen-chat.private-mode .bubble:not(.sticker-bubble)::after{content:"";position:absolute;right:0;top:0;width:26px;height:13px;background:#86efd9;clip-path:polygon(0 0,65% 0,100% 55%,100% 100%,82% 100%,56% 48%,0 48%);}
 #screen-chat.private-mode .bubble.mine:not(.sticker-bubble)::after{left:0;right:auto;background:#fff;transform:scaleX(-1);}
+#screen-chat.private-mode .msg-row:not(.mine) .chat-message-avatar::after{display:none;}
+#screen-chat.private-mode .msg-row:not(.mine) .bubble:not(.sticker-bubble){background:transparent!important;border:1px solid transparent!important;border-radius:0;clip-path:none;border-image:url('assets/private-recipient-frame.png') 12 26 2 2 fill / 12px 26px 2px 2px / 0 stretch;color:#eee;}
+#screen-chat.private-mode .msg-row:not(.mine) .bubble:not(.sticker-bubble)::after{display:none;}
+#screen-chat.private-mode .msg-row:not(.mine) .chat-message-avatar:not(.ghost) + .msg-col .bubble:not(.sticker-bubble)::before{display:block;content:"";position:absolute;left:-23px;top:-1px;width:20px;height:41px;border:0;background:url('assets/private-recipient-tail.png') center / 100% 100% no-repeat;}
 #screen-chat.private-mode .msg-time{display:block;position:absolute;top:27px;left:calc(100% + 6px);white-space:nowrap;margin:0;padding:0;color:#ddd;font:400 9px 'Nanum Gothic',sans-serif;}
 #screen-chat.private-mode .msg-row.mine .msg-time{left:auto;right:calc(100% + 6px);}
 #screen-chat.private-mode .chat-input-bar{gap:14px;padding:12px 20px calc(8px + env(safe-area-inset-bottom));background:rgba(0,0,0,.55);border:0;border-top:1px solid #b5d8d0;}
