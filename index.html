@@ -116,7 +116,11 @@ body{
 .auth-settings{position:absolute;right:14px;top:17px;width:34px;height:38px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;}
 .auth-settings img{width:25px;height:25px;object-fit:contain;}
 .auth-content{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;padding:24px 0 28px;}
-.auth-welcome{display:block;width:min(321px,calc(100% - 14px));height:auto;align-self:flex-start;margin-left:7px;}
+.auth-welcome{display:block;width:calc(100% - 14px);min-height:20px;line-height:20px;align-self:flex-start;margin-left:7px;color:#fff;font-family:'Nanum Gothic',sans-serif;font-size:clamp(11px,3.8vw,14px);font-weight:700;white-space:nowrap;}
+.auth-welcome-symbol{font-family:'Courier New',monospace;}
+.auth-welcome-char{opacity:0;animation:auth-welcome-letter .04s steps(1,end) forwards;}
+@keyframes auth-welcome-letter{to{opacity:1;}}
+@media(prefers-reduced-motion:reduce){.auth-welcome-char{opacity:1;animation:none;}}
 .auth-emblem{display:block;width:min(215px,65%);height:auto;margin:65px auto 47px;}
 .auth-form{width:min(75.5%,273px);}
 .auth-form .auth-field{margin:0 0 27px;}
@@ -717,7 +721,7 @@ input[type=range]:focus { outline: none; }
       <svg class="auth-header-line" viewBox="0 0 360 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4H103L123 19H249L269 4H360" fill="none" stroke="#65e8d1" stroke-width="1.7"/></svg>
     </header>
     <div class="auth-content">
-      <img class="auth-welcome" src="assets/login/welcome.png" alt="Please login to the RFA messenger...">
+      <div class="auth-welcome" id="authWelcome" role="img" aria-label="Please login to the RFA messenger..."><span class="auth-welcome-symbol" aria-hidden="true">&gt;&gt;&gt;&gt;&gt;&gt;</span><span aria-hidden="true"> Please login to the RFA messenger...</span></div>
       <img class="auth-emblem" src="assets/login/emblem.png" alt="Rika's Fundraising Association">
       <div class="auth-form">
         <div id="registerFields" style="display:none">
@@ -1462,6 +1466,7 @@ function go(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const target = $(id);
   if (target) target.classList.add('active');
+  if(id==='auth') animateAuthWelcome();
   
   if(id==='main'){
     renderMain();
@@ -1850,6 +1855,22 @@ function playHomeGreetingAudio(){
   if(playback && typeof playback.catch === 'function') playback.catch(error => {
     if(error.name !== 'NotAllowedError') console.warn('No se pudo reproducir el saludo:', error);
   });
+}
+
+function animateAuthWelcome(){
+  const line = $('authWelcome');
+  if(!line) return;
+  const prefix = '>>>>>>';
+  const fragment = document.createDocumentFragment();
+  Array.from(prefix + ' Please login to the RFA messenger...').forEach((character,index) => {
+    const letter = document.createElement('span');
+    letter.className = 'auth-welcome-char' + (index < prefix.length ? ' auth-welcome-symbol' : '');
+    letter.setAttribute('aria-hidden','true');
+    letter.textContent = character === ' ' ? '\u00a0' : character;
+    letter.style.animationDelay = `${index * 0.055}s`;
+    fragment.appendChild(letter);
+  });
+  line.replaceChildren(fragment);
 }
 
 function animateHomeWelcomeLine(){
